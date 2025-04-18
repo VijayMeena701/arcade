@@ -1,0 +1,40 @@
+/* Reset and base styles */
+html, body, #__next {
+  height: 100dvh;
+  width: 100dvw;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+  font-family: 'Segoe UI', 'Roboto', 'Arial', sans-serif;
+  background: #232526;
+  color: #fff;
+}
+
+*, *::before, *::after {
+  box-sizing: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+a:hover {
+  text-decoration: underline;
+}
+
+button {
+  font-family: inherit;
+  outline: none;
+}
+
+::-webkit-scrollbar {
+  display: none;
+}
+
+/* Responsive text selection */
+::selection {
+  background: #38f9d7;
+  color: #232526;
+}
