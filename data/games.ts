@@ -34,12 +34,31 @@ export const GAMES: GameDef[] = [
     accent: '#ffb454',
     load: () => import('@/games/pong'),
   },
+  {
+    id: 'tetris',
+    index: '03',
+    title: 'TETRIS',
+    tagline: 'Stack to survive',
+    description:
+      'The falling-block legend. Rotate, slide, and clear lines before the stack reaches the top. Hold your best piece for later.',
+    controls: '←→/AD MOVE · W ROTATE · SPACE DROP',
+    accent: '#b78cff',
+    load: () => import('@/games/tetris'),
+  },
+  {
+    id: 'flappy',
+    index: '04',
+    title: 'FLAPPY',
+    tagline: 'Thread the gaps',
+    description:
+      'The one-button classic. Tap to flap, dodge the pipes, and chase a high score. Speed picks up as you survive.',
+    controls: 'SPACE / CLICK / TAP',
+    accent: '#4ade80',
+    load: () => import('@/games/flappy'),
+  },
 ];
 
-export const COMING_SOON: { index: string; title: string }[] = [
-  { index: '03', title: 'TETRIS' },
-  { index: '04', title: 'FLAPPY' },
-];
+export const COMING_SOON: { index: string; title: string }[] = [];
 
 export function getGame(id: string): GameDef | undefined {
   return GAMES.find((g) => g.id === id);

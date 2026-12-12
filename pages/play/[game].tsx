@@ -15,7 +15,7 @@ const PlayGame = ({ gameId }: PlayPageProps) => {
   return (
     <>
       <Head>
-        <title>{game.title} | Arcade</title>
+        <title>{`${game.title} | Arcade`}</title>
         <meta name="description" content={game.description} />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="theme-color" content="#0a1420" />

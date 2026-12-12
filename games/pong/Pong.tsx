@@ -41,7 +41,6 @@ interface G {
   scoreA: number;
   keys: { up: boolean; down: boolean };
   pointerY: number; // -1 = keyboard mode
-  newBest: boolean;
 }
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
@@ -52,14 +51,17 @@ const Pong = () => {
 
   const [score, setScore] = useState({ p: 0, a: 0 });
   const [rally, setRally] = useState(0);
-  const [best, setBest] = useState(0);
+  const [best, setBest] = useState(() => {
+    try { return Number(localStorage.getItem(BEST_KEY)) || 0; } catch { return 0; }
+  });
   const [status, setStatus] = useState<Status>('ready');
   const [won, setWon] = useState(false);
+  const [newBest, setNewBest] = useState(false);
   const [muted, setMuted] = useState(false);
 
   const statusRef = useRef(status);
   const mutedRef = useRef(false);
-  const bestRef = useRef(0);
+  const bestRef = useRef(best);
   const audioRef = useRef<AudioContext | null>(null);
 
   const g = useRef<G>({
@@ -72,7 +74,6 @@ const Pong = () => {
     scoreA: 0,
     keys: { up: false, down: false },
     pointerY: -1,
-    newBest: false,
   });
 
   const setStatusSync = useCallback((v: Status) => {
@@ -134,7 +135,7 @@ const Pong = () => {
     G.rally = 0;
     G.scoreP = 0;
     G.scoreA = 0;
-    G.newBest = false;
+    setNewBest(false);
     setScore({ p: 0, a: 0 });
     setRally(0);
     serve(Math.random() < 0.5 ? 1 : -1);
@@ -227,7 +228,7 @@ const Pong = () => {
       if (G.rally > bestRef.current) {
         bestRef.current = G.rally;
         setBest(G.rally);
-        G.newBest = true;
+        setNewBest(true);
         try { localStorage.setItem(BEST_KEY, String(G.rally)); } catch { /* ignore */ }
       }
       sfxHit();
@@ -262,6 +263,51 @@ const Pong = () => {
       serve(1);
     }
   }, [serve, sfxWall, sfxHit, sfxScore, endMatch]);
+
+  // ---------- render ----------
+  function draw(ctx: CanvasRenderingContext2D, G: G) {
+    const { W, H } = G;
+    if (!W || !H) return;
+    const ph = Math.min(96, H * 0.2);
+
+    ctx.fillStyle = COLORS.court;
+    ctx.fillRect(0, 0, W, H);
+
+    // Center dashed line + circle
+    ctx.strokeStyle = COLORS.grid;
+    ctx.lineWidth = 1;
+    ctx.setLineDash([6, 8]);
+    ctx.beginPath();
+    ctx.moveTo(W / 2, 0);
+    ctx.lineTo(W / 2, H);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.beginPath();
+    ctx.arc(W / 2, H / 2, Math.min(W, H) * 0.09, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Scores
+    ctx.font = '700 52px ui-monospace, Menlo, Consolas, monospace';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = COLORS.player;
+    ctx.fillText(String(G.scoreP), W / 2 - Math.min(W, H) * 0.2, Math.min(W, H) * 0.11 + 18);
+    ctx.fillStyle = COLORS.cpu;
+    ctx.fillText(String(G.scoreA), W / 2 + Math.min(W, H) * 0.2, Math.min(W, H) * 0.11 + 18);
+
+    // Paddles (vertical bars on left/right edges)
+    ctx.fillStyle = COLORS.player;
+    ctx.fillRect(PADDLE_MARGIN, G.py - ph / 2, PADDLE_W, ph);
+    ctx.fillStyle = COLORS.cpu;
+    ctx.fillRect(W - PADDLE_MARGIN - PADDLE_W, G.ay - ph / 2, PADDLE_W, ph);
+
+    // Ball (pulses while serving)
+    const b = G.ball;
+    const r = G.serveIn > 0 ? BALL_R * (0.7 + 0.3 * Math.sin(performance.now() / 90)) : BALL_R;
+    ctx.fillStyle = COLORS.ball;
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
 
   // ---------- render loop ----------
   useEffect(() => {
@@ -314,50 +360,6 @@ const Pong = () => {
     };
   }, [update]);
 
-  const draw = (ctx: CanvasRenderingContext2D, G: G) => {
-    const { W, H } = G;
-    if (!W || !H) return;
-    const ph = Math.min(96, H * 0.2);
-
-    ctx.fillStyle = COLORS.court;
-    ctx.fillRect(0, 0, W, H);
-
-    // Center dashed line + circle
-    ctx.strokeStyle = COLORS.grid;
-    ctx.lineWidth = 1;
-    ctx.setLineDash([6, 8]);
-    ctx.beginPath();
-    ctx.moveTo(W / 2, 0);
-    ctx.lineTo(W / 2, H);
-    ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.beginPath();
-    ctx.arc(W / 2, H / 2, Math.min(W, H) * 0.09, 0, Math.PI * 2);
-    ctx.stroke();
-
-    // Scores
-    ctx.font = '700 52px ui-monospace, Menlo, Consolas, monospace';
-    ctx.textAlign = 'center';
-    ctx.fillStyle = COLORS.player;
-    ctx.fillText(String(G.scoreP), W / 2 - Math.min(W, H) * 0.2, Math.min(W, H) * 0.11 + 18);
-    ctx.fillStyle = COLORS.cpu;
-    ctx.fillText(String(G.scoreA), W / 2 + Math.min(W, H) * 0.2, Math.min(W, H) * 0.11 + 18);
-
-    // Paddles (vertical bars on left/right edges)
-    ctx.fillStyle = COLORS.player;
-    ctx.fillRect(PADDLE_MARGIN, G.py - ph / 2, PADDLE_W, ph);
-    ctx.fillStyle = COLORS.cpu;
-    ctx.fillRect(W - PADDLE_MARGIN - PADDLE_W, G.ay - ph / 2, PADDLE_W, ph);
-
-    // Ball (pulses while serving)
-    const b = G.ball;
-    const r = G.serveIn > 0 ? BALL_R * (0.7 + 0.3 * Math.sin(performance.now() / 90)) : BALL_R;
-    ctx.fillStyle = COLORS.ball;
-    ctx.beginPath();
-    ctx.arc(b.x, b.y, r, 0, Math.PI * 2);
-    ctx.fill();
-  };
-
   // ---------- input ----------
   const onPointerMove = (e: React.PointerEvent) => {
     const wrap = wrapRef.current;
@@ -404,17 +406,6 @@ const Pong = () => {
     };
   }, [startGame, togglePause, toggleMute]);
 
-  // Load best rally
-  useEffect(() => {
-    try {
-      const saved = Number(localStorage.getItem(BEST_KEY));
-      if (saved > 0) {
-        bestRef.current = saved;
-        setBest(saved);
-      }
-    } catch { /* ignore */ }
-  }, []);
-
   return (
     <>
       <div className={styles.hud}>
@@ -452,7 +443,7 @@ const Pong = () => {
             {status === 'over' && (
               <>
                 <div className={styles.overlayTitle}>{won ? 'You Win' : 'CPU Wins'}</div>
-                {g.current.newBest && <div className={styles.newBest}>NEW BEST RALLY!</div>}
+                {newBest && <div className={styles.newBest}>NEW BEST RALLY!</div>}
                 <div className={styles.overlaySub}>Final {score.p} — {score.a} · Best rally {best}</div>
                 <button className={styles.actionBtn} onClick={startGame}>Play Again</button>
                 <div className={styles.overlayHint}>Press Space to restart</div>

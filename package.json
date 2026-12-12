@@ -1,11 +1,12 @@
 {
-  "name": "snake-nextjs",
+  "name": "arcade",
   "version": "1.0.0",
-  "description": "A simple snake game built with Next.js",
+  "description": "A collection of classic arcade games rebuilt for the web",
   "main": "index.js",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "lint": "eslint .",
     "start": "next start"
   },
   "dependencies": {
@@ -14,9 +15,11 @@
     "react-dom": "19.3.1"
   },
   "devDependencies": {
-    "typescript": "^5.9.3",
+    "@types/node": "^26",
     "@types/react": "^19.3.3",
-    "@types/node": "^26"
+    "eslint": "^10.17.0",
+    "eslint-config-next": "^16.5.1",
+    "typescript": "^5.9.3"
   },
   "license": "MIT"
 }

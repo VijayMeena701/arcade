@@ -1,22 +1,14 @@
-import React from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import type { GameDef } from '@/data/games';
+import { GAMES, type GameDef } from '@/data/games';
 import styles from './Arcade.module.css';
 
 const Loading = () => <div className={styles.loading}>LOADING CARTRIDGE…</div>;
 
-// Cache dynamic components per game id so re-renders don't remount the game
-const componentCache = new Map<string, React.ComponentType>();
-
-function getGameComponent(game: GameDef): React.ComponentType {
-  let Comp = componentCache.get(game.id);
-  if (!Comp) {
-    Comp = dynamic(game.load, { ssr: false, loading: Loading });
-    componentCache.set(game.id, Comp);
-  }
-  return Comp;
-}
+// Dynamic components are created once at module level, not during render
+const gameComponents = new Map(
+  GAMES.map((g) => [g.id, dynamic(g.load, { ssr: false, loading: Loading })])
+);
 
 const CornerMarks = () => (
   <>
@@ -28,7 +20,8 @@ const CornerMarks = () => (
 );
 
 const GameShell = ({ game }: { game: GameDef }) => {
-  const Game = getGameComponent(game);
+  const Game = gameComponents.get(game.id);
+  if (!Game) return null;
 
   return (
     <div className={styles.shell}>
@@ -38,17 +31,18 @@ const GameShell = ({ game }: { game: GameDef }) => {
       <header className={styles.topBar}>
         <Link href="/" className={styles.logo}>&larr; LOBBY</Link>
         <div className={styles.topBarTag}>
-          {game.index} // {game.title} — {game.controls}
+          {game.index} {'//'} {game.title} — {game.controls}
         </div>
       </header>
 
       <main className={styles.gameArea}>
         <p className={styles.gameDesc}>{game.description}</p>
+        {/* eslint-disable-next-line react-hooks/static-components -- component comes from a module-level map, not created during render */}
         <Game />
       </main>
 
       <footer className={styles.footer}>
-        <span>&copy; {new Date().getFullYear()} Vijay G Meena</span>
+        <span suppressHydrationWarning>&copy; {new Date().getFullYear()} Vijay G Meena</span>
         <a href="https://github.com/VijayMeena701" target="_blank" rel="noopener noreferrer">github</a>
       </footer>
     </div>

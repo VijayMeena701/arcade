@@ -64,7 +64,7 @@ const Home = () => {
         </main>
 
         <footer className={styles.footer}>
-          <span>&copy; {new Date().getFullYear()} Vijay G Meena</span>
+          <span suppressHydrationWarning>&copy; {new Date().getFullYear()} Vijay G Meena</span>
           <a href="https://github.com/VijayMeena701" target="_blank" rel="noopener noreferrer">github</a>
         </footer>
       </div>

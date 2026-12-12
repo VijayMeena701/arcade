@@ -48,7 +48,9 @@ const SnakeGame = () => {
     const [food, setFood] = useState<Position>([0, 0]);
     const [bonusFood, setBonusFood] = useState<Position | null>(null);
     const [score, setScore] = useState(0);
-    const [best, setBest] = useState(0);
+    const [best, setBest] = useState(() => {
+        try { return Number(localStorage.getItem(BEST_KEY)) || 0; } catch { return 0; }
+    });
     const [speed, setSpeed] = useState(START_SPEED);
     const [status, setStatus] = useState<GameStatus>('ready');
     const [won, setWon] = useState(false);
@@ -67,7 +69,7 @@ const SnakeGame = () => {
     const queueRef = useRef<Direction[]>([]);
     const statusRef = useRef<GameStatus>('ready');
     const scoreRef = useRef(0);
-    const bestRef = useRef(0);
+    const bestRef = useRef(best);
     const speedRef = useRef(START_SPEED);
     const gridSizeRef = useRef(20);
     const foodsEatenRef = useRef(0);
@@ -146,7 +148,7 @@ const SnakeGame = () => {
         const occupied = alsoAvoid ? [...snakeBody, alsoAvoid] : snakeBody;
         const cell = freeCell(occupied);
         if (cell) setFoodSync(cell);
-    }, [freeCell]);
+    }, [freeCell, setFoodSync]);
 
     const spawnBonus = useCallback((snakeBody: Position[]) => {
         const cell = freeCell([...snakeBody, foodRef.current]);
@@ -154,9 +156,9 @@ const SnakeGame = () => {
             bonusExpiryRef.current = Date.now() + BONUS_LIFETIME;
             setBonusSync(cell);
         }
-    }, [freeCell]);
+    }, [freeCell, setBonusSync]);
 
-    const clearBonus = useCallback(() => setBonusSync(null), []);
+    const clearBonus = useCallback(() => setBonusSync(null), [setBonusSync]);
 
     const resetBoard = useCallback(() => {
         const g = gridSizeRef.current;
@@ -380,20 +382,14 @@ const SnakeGame = () => {
     }, [resetBoard, spawnFood, clearBonus]);
 
     useEffect(() => {
-        // Load best score
-        try {
-            const saved = Number(localStorage.getItem(BEST_KEY));
-            if (saved > 0) {
-                bestRef.current = saved;
-                setBest(saved);
-            }
-        } catch { /* ignore */ }
-
-        const { board, grid } = computeSize();
-        gridSizeRef.current = grid;
-        setGridSize(grid);
-        setBoardSize(board);
-        resetBoard();
+        // Defer initial measure + board reset one frame so setState isn't synchronous in the effect
+        const initId = requestAnimationFrame(() => {
+            const { board, grid } = computeSize();
+            gridSizeRef.current = grid;
+            setGridSize(grid);
+            setBoardSize(board);
+            resetBoard();
+        });
 
         const onResize = () => {
             const { board: b, grid: g } = computeSize();
@@ -412,6 +408,7 @@ const SnakeGame = () => {
             : null;
         if (ro && stageRef.current) ro.observe(stageRef.current);
         return () => {
+            cancelAnimationFrame(initId);
             window.removeEventListener('resize', onResize);
             window.removeEventListener('orientationchange', onResize);
             ro?.disconnect();

@@ -1,44 +1,46 @@
-# Snake Game in Next.js
+# Arcade
 
-This project is a simple implementation of the classic Snake game using Next.js and TypeScript. The game is built as a single-page application and utilizes React components for rendering and state management.
+A collection of classic arcade games rebuilt for the web — blueprint-styled, keyboard + touch friendly, zero dependencies beyond Next.js.
+
+**Live:** [arcade](https://arcade.yourdomain.com) *(update with your domain)*
+
+## Games
+
+| # | Game | Controls |
+|---|------|----------|
+| 01 | Snake | Arrows / WASD / Swipe |
+| 02 | Pong | Mouse / Drag / ↑↓ |
+| 03 | Tetris | ←→/AD move · W rotate · Space drop |
+| 04 | Flappy | Space / Click / Tap |
+
+All games persist high scores in `localStorage` (`arcade-best-<game>`).
 
 ## Getting Started
 
-To run the Snake game locally, follow these steps:
+```bash
+npm install
+npm run dev    # http://localhost:3000
+```
 
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/yourusername/snake-nextjs.git
-   cd snake-nextjs
-   ```
-
-2. **Install dependencies:**
-   ```bash
-   npm install
-   ```
-
-3. **Run the development server:**
-   ```bash
-   npm run dev
-   ```
-
-4. **Open your browser:**
-   Navigate to `http://localhost:3000` to see the Snake game in action.
-
-## Game Controls
-
-- Use the arrow keys to control the direction of the snake.
-- The objective is to eat the food that appears on the board, which will make the snake grow longer.
-- Avoid running into the walls or the snake's own body.
+Other scripts: `npm run build`, `npm run lint`, `npm start`.
 
 ## Project Structure
 
-- `pages/index.tsx`: Main entry point of the application, rendering the SnakeGame component.
-- `pages/_app.tsx`: Customizes the default App component for global styles and providers.
-- `components/SnakeGame.tsx`: Contains the logic and rendering for the Snake game.
-- `styles/SnakeGame.module.css`: CSS styles specific to the SnakeGame component.
-- `public/favicon.ico`: Favicon for the application.
+```
+data/games.ts            # Game registry — add a game = one entry + one folder
+pages/index.tsx          # Lobby (game index)
+pages/play/[game].tsx    # Player route (SSG per game)
+components/arcade/       # Shared chrome: GameShell, BestScore, styles
+games/<id>/              # Self-contained game: component + CSS module + index.ts
+styles/global.css        # Blueprint theme tokens
+```
+
+## Adding a game
+
+1. Create `games/<id>/` with `<Name>.tsx`, `<Name>.module.css`, `index.ts` (default export via `next/dynamic` `ssr: false`)
+2. Add an entry to `GAMES` in `data/games.ts` (`id`, `index`, `title`, `tagline`, `description`, `controls`, `accent`, `load`)
+3. It appears on the lobby and gets `/play/<id>` automatically
 
 ## License
 
-This project is open-source and available under the MIT License.
+MIT
