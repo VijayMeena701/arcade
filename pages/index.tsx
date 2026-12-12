@@ -2,6 +2,7 @@ import React from 'react';
 import Head from 'next/head';
 import Link from 'next/link';
 import { GAMES, COMING_SOON } from '@/data/games';
+import { UPCOMING, UPCOMING_COUNT } from '@/data/upcoming';
 import BestScore from '@/components/arcade/BestScore';
 import styles from '../components/arcade/Arcade.module.css';
 
@@ -62,6 +63,22 @@ const Home = () => {
             </div>
           ))}
         </main>
+
+        <section className={styles.roadmap}>
+          <div className={styles.roadmapHeader}>
+            {'///'} ROADMAP — {UPCOMING_COUNT} GAMES IN DEVELOPMENT
+          </div>
+          {UPCOMING.map((cat) => (
+            <div key={cat.category} className={styles.roadmapCat}>
+              <div className={styles.roadmapCatTitle}>{cat.category}</div>
+              <div className={styles.roadmapGames}>
+                {cat.games.map((name) => (
+                  <span key={name} className={styles.chip}>{name}</span>
+                ))}
+              </div>
+            </div>
+          ))}
+        </section>
 
         <footer className={styles.footer}>
           <span suppressHydrationWarning>&copy; {new Date().getFullYear()} Vijay G Meena</span>

@@ -319,6 +319,53 @@
   border-color: var(--ink);
 }
 
+/* ----- Roadmap ----- */
+.roadmap {
+  margin-top: 2.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+}
+
+.roadmapHeader {
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  color: var(--muted);
+  margin-bottom: 1.25rem;
+}
+
+.roadmapCat {
+  margin-bottom: 1.1rem;
+}
+
+.roadmapCatTitle {
+  font-size: 0.68rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+  margin-bottom: 0.45rem;
+}
+
+.roadmapGames {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.chip {
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  padding: 0.2rem 0.55rem;
+  background: var(--panel);
+  user-select: none;
+}
+
+.chip:hover {
+  color: var(--ink);
+  border-color: var(--accent);
+}
+
 /* ----- Mobile ----- */
 @media (max-width: 720px) {
   .gameDesc {
