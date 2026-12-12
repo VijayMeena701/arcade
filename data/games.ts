@@ -56,6 +56,72 @@ export const GAMES: GameDef[] = [
     accent: '#4ade80',
     load: () => import('@/games/flappy'),
   },
+  {
+    id: 'breakout',
+    index: '05',
+    title: 'BREAKOUT',
+    tagline: 'Clear the wall',
+    description:
+      'The brick-breaking classic. Angle your shots off the paddle, clear every brick, and survive all three balls. Levels get faster.',
+    controls: 'MOUSE / ←→ MOVE · SPACE LAUNCH',
+    accent: '#ff6b6b',
+    load: () => import('@/games/breakout'),
+  },
+  {
+    id: 'invaders',
+    index: '06',
+    title: 'INVADERS',
+    tagline: 'Hold the line',
+    description:
+      'The shoot-em-up classic. Blast the marching alien grid before it reaches your ship — it moves faster as it thins out. Watch for the red UFO.',
+    controls: '←→/AD OR DRAG · SPACE/Z FIRE',
+    accent: '#4ade80',
+    load: () => import('@/games/invaders'),
+  },
+  {
+    id: 'galaga',
+    index: '07',
+    title: 'GALAGA',
+    tagline: 'Dual fighter protocol',
+    description:
+      'The legendary shooter. Enemies dive in formation runs, bosses fire tractor beams — rescue your captured fighter for a double ship.',
+    controls: '←→/AD OR DRAG · SPACE/Z FIRE',
+    accent: '#5cc8ff',
+    load: () => import('@/games/galaga'),
+  },
+  {
+    id: 'asteroids',
+    index: '08',
+    title: 'ASTEROIDS',
+    tagline: 'Clear the belt',
+    description:
+      'The vector classic. Rotate, thrust, and blast rocks into smaller ones. Everything wraps around the screen — including you.',
+    controls: '←→ ROTATE · ↑ THRUST · SPACE FIRE',
+    accent: '#9adcff',
+    load: () => import('@/games/asteroids'),
+  },
+  {
+    id: 'centipede',
+    index: '09',
+    title: 'CENTIPEDE',
+    tagline: 'Hold the line',
+    description:
+      'The segmented swarm classic. Shoot the chain — every hit splits it — and dodge the flea and spider bonus targets.',
+    controls: '←→/AD OR DRAG · SPACE/Z FIRE',
+    accent: '#4ade80',
+    load: () => import('@/games/centipede'),
+  },
+  {
+    id: 'defender',
+    index: '10',
+    title: 'DEFENDER',
+    tagline: 'Last line of Earth',
+    description:
+      'The side-scrolling shooter. Blasts descend in waves — kill them before they land, because the ones that do come back angrier.',
+    controls: '←→/AD OR DRAG · SPACE/Z FIRE · B BOMB',
+    accent: '#ffb454',
+    load: () => import('@/games/defender'),
+  },
 ];
 
 export const COMING_SOON: { index: string; title: string }[] = [];

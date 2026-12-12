@@ -10,12 +10,6 @@ export const UPCOMING: UpcomingCategory[] = [
   {
     category: 'Action / Reflex',
     games: [
-      'Breakout',
-      'Space Invaders',
-      'Galaga',
-      'Asteroids',
-      'Centipede',
-      'Defender',
       'Missile Command',
       'Robotron 2084',
       'Bubble Bobble',
