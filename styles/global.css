@@ -7,8 +7,9 @@ html, body, #__next {
   overflow: hidden;
   box-sizing: border-box;
   font-family: 'Segoe UI', 'Roboto', 'Arial', sans-serif;
-  background: #232526;
-  color: #fff;
+  background: #0a1420;
+  color: #cfe4f5;
+  -webkit-font-smoothing: antialiased;
 }
 
 *, *::before, *::after {
@@ -35,6 +36,6 @@ button {
 
 /* Responsive text selection */
 ::selection {
-  background: #38f9d7;
-  color: #232526;
+  background: #5cc8ff;
+  color: #0a1420;
 }
