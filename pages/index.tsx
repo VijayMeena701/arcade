@@ -1,41 +1,67 @@
 import React from 'react';
 import Head from 'next/head';
-import { JetBrains_Mono } from 'next/font/google';
-import styles from '../styles/SnakeGame.module.css';
-import SnakeGame from '../components/SnakeGame';
+import Link from 'next/link';
+import { GAMES, COMING_SOON } from '@/data/games';
+import BestScore from '@/components/arcade/BestScore';
+import styles from '../components/arcade/Arcade.module.css';
 
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ['latin'],
-  weight: ['400', '500', '700', '800'],
-  variable: '--font-tech',
-});
+const CornerMark = ({ corner }: { corner: string }) => (
+  <span className={styles.cornerMark} data-corner={corner} />
+);
 
 const Home = () => {
   return (
     <>
       <Head>
-        <title>Snake Game | Govardhan Portfolio</title>
-        <meta name="description" content="A modern, responsive Snake game built with Next.js and React by Vijay G Meena." />
+        <title>Arcade | Vijay G Meena</title>
+        <meta name="description" content="A collection of classic arcade games rebuilt for the web. Play Snake and more." />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="theme-color" content="#0a1420" />
       </Head>
-      <div className={`${styles.container} ${jetbrainsMono.variable}`}>
-        <span className={styles.cornerMark} data-corner="tl" />
-        <span className={styles.cornerMark} data-corner="tr" />
-        <span className={styles.cornerMark} data-corner="bl" />
-        <span className={styles.cornerMark} data-corner="br" />
+      <div className={styles.page}>
+        <CornerMark corner="tl" />
+        <CornerMark corner="tr" />
+        <CornerMark corner="bl" />
+        <CornerMark corner="br" />
+        <div className={styles.bgGrid} />
 
-        <div className={styles.bgDecor} aria-hidden="true">
-          <div className={styles.bgGrid} />
-        </div>
-
-        <header className={styles.header}>
-          <div className={styles.overline}>snake.sys — rev 2.0</div>
-          <h1 className={styles.title}>SNAKE<span className={styles.cursor}>_</span></h1>
-          <p className={styles.subtitle}>Grid survival protocol // eat · grow · survive</p>
+        <header className={styles.topBar}>
+          <span className={styles.logo}>ARCADE.SYS</span>
+          <div className={styles.topBarTag}>LOBBY — {GAMES.length + COMING_SOON.length} SLOTS</div>
         </header>
 
-        <SnakeGame />
+        <div className={styles.header}>
+          <div className={styles.overline}>arcade.sys — lobby</div>
+          <h1 className={styles.title}>ARCADE<span className={styles.cursor}>_</span></h1>
+          <p className={styles.subtitle}>Insert coin · select cartridge</p>
+        </div>
+
+        <main className={styles.list}>
+          {GAMES.map((game) => (
+            <Link key={game.id} href={`/play/${game.id}`} className={styles.row}>
+              <span className={styles.rowIdx}>{game.index}</span>
+              <span>
+                <span className={styles.rowTitle}>{game.title}</span>
+                <span className={styles.rowTagline}>{game.tagline}</span>
+              </span>
+              <span className={styles.rowMeta}>{game.controls}</span>
+              <span className={styles.rowBest}><BestScore gameId={game.id} /></span>
+              <span className={styles.rowPlay}>PLAY &rarr;</span>
+            </Link>
+          ))}
+          {COMING_SOON.map((game) => (
+            <div key={game.index} className={`${styles.row} ${styles.rowSoon}`}>
+              <span className={styles.rowIdx}>{game.index}</span>
+              <span>
+                <span className={styles.rowTitle}>{game.title}</span>
+                <span className={styles.rowTagline}>In development</span>
+              </span>
+              <span className={styles.rowMeta}>—</span>
+              <span className={styles.rowBest}>----</span>
+              <span className={styles.rowPlay}>SOON</span>
+            </div>
+          ))}
+        </main>
 
         <footer className={styles.footer}>
           <span>&copy; {new Date().getFullYear()} Vijay G Meena</span>

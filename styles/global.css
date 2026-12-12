@@ -1,3 +1,18 @@
+/* Blueprint theme tokens — shared by all games and arcade chrome */
+:root {
+  --bg: #0a1420;
+  --panel: #0d1a2b;
+  --ink: #5cc8ff;
+  --ink-bright: #c8ecff;
+  --ink-dim: rgba(92, 200, 255, 0.4);
+  --line: rgba(92, 200, 255, 0.16);
+  --amber: #ffb454;
+  --red: #ff6b6b;
+  --text: #cfe4f5;
+  --muted: #5d7a92;
+  --mono: var(--font-tech), ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+}
+
 /* Reset and base styles */
 html, body, #__next {
   height: 100dvh;
@@ -6,9 +21,9 @@ html, body, #__next {
   padding: 0;
   overflow: hidden;
   box-sizing: border-box;
-  font-family: 'Segoe UI', 'Roboto', 'Arial', sans-serif;
-  background: #0a1420;
-  color: #cfe4f5;
+  font-family: var(--mono);
+  background: var(--bg);
+  color: var(--text);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -30,12 +45,22 @@ button {
   outline: none;
 }
 
-::-webkit-scrollbar {
-  display: none;
-}
-
-/* Responsive text selection */
 ::selection {
   background: #5cc8ff;
   color: #0a1420;
+}
+
+/* Thin blueprint scrollbars just in case */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--line);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
 }

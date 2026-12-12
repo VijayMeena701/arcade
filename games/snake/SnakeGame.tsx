@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import styles from '../styles/SnakeGame.module.css';
+import styles from './SnakeGame.module.css';
 
 type Position = [number, number];
 type Direction = 'UP' | 'DOWN' | 'LEFT' | 'RIGHT';
@@ -26,7 +26,7 @@ const FOOD_SCORE = 10;
 const BONUS_SCORE = 50;
 const BONUS_EVERY = 4; // spawn bonus food every N regular foods
 const BONUS_LIFETIME = 7000; // ms
-const BEST_KEY = 'snake-best-score';
+const BEST_KEY = 'arcade-best-snake';
 const MIN_CELL_SIZE = 20; // px
 
 const KEY_DIRS: Record<string, Direction> = {
