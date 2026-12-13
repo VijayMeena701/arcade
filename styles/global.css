@@ -11,6 +11,10 @@
   --text: #cfe4f5;
   --muted: #5d7a92;
   --mono: var(--font-tech), ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --accent: var(--ink);
+  --font-mono: var(--mono);
+  --text-dim: var(--muted);
+  --border: var(--line);
 }
 
 /* Reset and base styles */

@@ -122,6 +122,50 @@ export const GAMES: GameDef[] = [
     accent: '#ffb454',
     load: () => import('@/games/defender'),
   },
+  {
+    id: 'drmario',
+    index: '11',
+    title: 'DR. MARIO',
+    tagline: 'Clear the bottle',
+    description:
+      'The virus-fighting puzzler. Drop two-block capsules, match 4 of a kind in a row or column, and empty the bottle before it overflows.',
+    controls: '←→/AD MOVE · ↑ ROTATE · SPACE DROP',
+    accent: '#ff6b6b',
+    load: () => import('@/games/drmario'),
+  },
+  {
+    id: 'racer',
+    index: '12',
+    title: 'TOP RACER',
+    tagline: 'Three laps, five cars',
+    description:
+      'High-speed circuit racing. Out-drive four AI rivals over three laps of a winding track — mind the grass, the corners, and the rubber-banding.',
+    controls: '↑ GAS · ↓ BRAKE · ←→ STEER',
+    accent: '#4ade80',
+    load: () => import('@/games/racer'),
+  },
+  {
+    id: 'solitaire',
+    index: '13',
+    title: 'SOLITAIRE',
+    tagline: 'Klondike patience',
+    description:
+      'The classic Klondike card game. Stack alternating colors downward on the tableau, build all four foundations from Ace to King, and clear the deck.',
+    controls: 'DRAG / CLICK · SPACE DRAW · Z UNDO',
+    accent: '#5cc8ff',
+    load: () => import('@/games/solitaire'),
+  },
+  {
+    id: 'cookieclicker',
+    index: '14',
+    title: 'COOKIE CLICKER',
+    tagline: 'Build a bigger bake',
+    description:
+      'Bake cookies by hand, reinvest in a growing production line, and let your little bakery work while you are away.',
+    controls: 'CLICK / TAP COOKIE · BUY BUILDINGS',
+    accent: '#f1b35f',
+    load: () => import('@/games/cookieclicker'),
+  },
 ];
 
 export const COMING_SOON: { index: string; title: string }[] = [];

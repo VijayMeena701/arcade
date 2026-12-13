@@ -1,5 +1,6 @@
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
+import type { CSSProperties } from 'react';
 import { GAMES, type GameDef } from '@/data/games';
 import styles from './Arcade.module.css';
 
@@ -24,7 +25,7 @@ const GameShell = ({ game }: { game: GameDef }) => {
   if (!Game) return null;
 
   return (
-    <div className={styles.shell}>
+    <div className={styles.shell} style={{ '--accent': game.accent } as CSSProperties}>
       <CornerMarks />
       <div className={styles.bgGrid} />
 

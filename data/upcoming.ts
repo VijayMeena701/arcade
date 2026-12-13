@@ -38,7 +38,6 @@ export const UPCOMING: UpcomingCategory[] = [
   {
     category: 'Puzzle',
     games: [
-      'Dr. Mario',
       'Panel de Pon',
       'Puzzle Bobble',
       'Columns',
@@ -77,7 +76,6 @@ export const UPCOMING: UpcomingCategory[] = [
   {
     category: 'Sports / Racing',
     games: [
-      'Top-down Racer',
       'Excitebike',
       'Desert Bus',
       'Neon Pong',
@@ -96,7 +94,6 @@ export const UPCOMING: UpcomingCategory[] = [
   {
     category: 'Cards / Board',
     games: [
-      'Solitaire',
       'FreeCell',
       'Spider Solitaire',
       'Blackjack',
@@ -126,7 +123,6 @@ export const UPCOMING: UpcomingCategory[] = [
   {
     category: 'Idle / Incremental',
     games: [
-      'Cookie Clicker',
       'Adventure Capitalist',
       'Egg Inc',
       'A Dark Room',
