@@ -30,7 +30,7 @@ export const GAMES: GameDef[] = [
     tagline: 'First to seven',
     description:
       'The original arcade sport. Slide your paddle, angle your shots, and out-rally the CPU. Every hit makes the ball faster.',
-    controls: 'MOUSE / DRAG / UP-DOWN',
+    controls: 'MOUSE / DRAG / LEFT-RIGHT',
     accent: '#ffb454',
     load: () => import('@/games/pong'),
   },
@@ -165,6 +165,17 @@ export const GAMES: GameDef[] = [
     controls: 'CLICK / TAP COOKIE · BUY BUILDINGS',
     accent: '#f1b35f',
     load: () => import('@/games/cookieclicker'),
+  },
+  {
+    id: 'wordle',
+    index: '15',
+    title: 'WORDLE',
+    tagline: 'Six guesses, one word',
+    description:
+      'Find the hidden five-letter word in six guesses. Use the color feedback to narrow the answer and keep your streak alive.',
+    controls: 'TYPE WORD · ENTER SUBMIT · BACKSPACE DELETE',
+    accent: '#8fca7a',
+    load: () => import('@/games/wordle'),
   },
 ];
 

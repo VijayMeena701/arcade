@@ -112,7 +112,6 @@ export const UPCOMING: UpcomingCategory[] = [
   {
     category: 'Word / Trivia',
     games: [
-      'Wordle',
       'Hangman',
       'Typing Racer',
       'Quiz',

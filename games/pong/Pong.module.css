@@ -2,9 +2,10 @@
 
 /* ===== Court ===== */
 .wrap {
-  flex: 1;
+  flex: 0 1 auto;
   min-height: 0;
-  width: 100%;
+  width: min(100%, 45vh, 420px);
+  aspect-ratio: 3 / 4;
   position: relative;
   border: 1px solid var(--ink-dim);
   border-radius: 4px;

@@ -150,6 +150,8 @@
 }
 
 .row {
+  --row-accent: var(--ink);
+  position: relative;
   display: grid;
   grid-template-columns: 56px 1fr auto auto auto;
   align-items: center;
@@ -158,15 +160,43 @@
   text-decoration: none;
   color: var(--text);
   border-bottom: 1px solid var(--line);
-  transition: background 0.15s;
+  cursor: pointer;
+  transition: background 0.18s ease, text-decoration-color 0.18s ease;
 }
 
 .row:last-child {
   border-bottom: none;
 }
 
-.row:hover {
-  background: rgba(92, 200, 255, 0.06);
+.row::before {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 3px;
+  background: var(--row-accent);
+  content: '';
+  transform: scaleY(0);
+  transform-origin: center;
+  transition: transform 0.18s ease;
+}
+
+.row:hover,
+.row:focus-visible {
+  background: color-mix(in srgb, var(--row-accent) 9%, transparent);
+  outline: 1px solid color-mix(in srgb, var(--row-accent) 52%, transparent);
+  outline-offset: -1px;
+  text-decoration: none;
+}
+
+.row:hover::before,
+.row:focus-visible::before {
+  transform: scaleY(1);
+}
+
+.row:hover .rowTitle,
+.row:focus-visible .rowTitle {
+  color: var(--row-accent);
 }
 
 .rowIdx {
@@ -177,6 +207,7 @@
 }
 
 .rowTitle {
+  display: block;
   font-family: var(--mono);
   font-size: 1.05rem;
   font-weight: 800;
@@ -185,6 +216,7 @@
 }
 
 .rowTagline {
+  display: block;
   font-family: var(--mono);
   font-size: 0.68rem;
   color: var(--muted);
@@ -220,11 +252,13 @@
   border-radius: 3px;
   padding: 0.45rem 0.8rem;
   white-space: nowrap;
-  transition: background 0.15s, color 0.15s;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
 }
 
-.row:hover .rowPlay {
-  background: var(--ink);
+.row:hover .rowPlay,
+.row:focus-visible .rowPlay {
+  border-color: var(--row-accent);
+  background: var(--row-accent);
   color: var(--bg);
 }
 
@@ -235,6 +269,12 @@
 
 .rowSoon:hover {
   background: transparent;
+  outline: none;
+  text-decoration: none;
+}
+
+.rowSoon::before {
+  display: none;
 }
 
 .rowSoon .rowPlay {
@@ -245,6 +285,10 @@
 .rowSoon:hover .rowPlay {
   background: transparent;
   color: var(--muted);
+}
+
+.rowSoon:hover .rowTitle {
+  color: var(--ink-bright);
 }
 
 /* ----- Game shell (player page) ----- */

@@ -4,11 +4,11 @@ import styles from './Pong.module.css';
 type Status = 'ready' | 'playing' | 'paused' | 'over';
 
 const WIN_SCORE = 7;
-const PADDLE_W = 14;
+const PADDLE_THICKNESS = 14;
 const BALL_R = 8;
 const PADDLE_MARGIN = 26;
 const SPEED_GAIN = 1.045;
-const MAX_BOUNCE = (62 * Math.PI) / 180; // max paddle-hit angle from horizontal
+const MAX_BOUNCE = (62 * Math.PI) / 180; // max paddle-hit angle from vertical
 const BEST_KEY = 'arcade-best-pong';
 
 const COLORS = {
@@ -31,16 +31,16 @@ interface Ball {
 interface G {
   W: number;
   H: number;
-  py: number; // player paddle center-y
-  ty: number; // player paddle target-y
-  ay: number; // cpu paddle center-y
+  px: number; // player paddle center-x
+  tx: number; // player paddle target-x
+  ax: number; // cpu paddle center-x
   ball: Ball;
   rally: number;
   serveIn: number; // seconds until ball launches
   scoreP: number;
   scoreA: number;
-  keys: { up: boolean; down: boolean };
-  pointerY: number; // -1 = keyboard mode
+  keys: { left: boolean; right: boolean };
+  pointerX: number; // -1 = keyboard mode
 }
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
@@ -66,14 +66,14 @@ const Pong = () => {
 
   const g = useRef<G>({
     W: 0, H: 0,
-    py: 0, ty: 0, ay: 0,
+    px: 0, tx: 0, ax: 0,
     ball: { x: 0, y: 0, px: 0, py: 0, vx: 0, vy: 0 },
     rally: 0,
     serveIn: 0,
     scoreP: 0,
     scoreA: 0,
-    keys: { up: false, down: false },
-    pointerY: -1,
+    keys: { left: false, right: false },
+    pointerX: -1,
   });
 
   const setStatusSync = useCallback((v: Status) => {
@@ -123,15 +123,15 @@ const Pong = () => {
     G.ball.y = G.H / 2;
     G.ball.px = G.ball.x;
     G.ball.py = G.ball.y;
-    G.ball.vx = Math.cos(ang) * sp * dir;
-    G.ball.vy = Math.sin(ang) * sp;
+    G.ball.vx = Math.sin(ang) * sp;
+    G.ball.vy = Math.cos(ang) * sp * dir;
     G.serveIn = 0.9;
   }, []);
 
   const resetMatch = useCallback(() => {
     const G = g.current;
-    G.py = G.ty = G.H / 2;
-    G.ay = G.H / 2;
+    G.px = G.tx = G.W / 2;
+    G.ax = G.W / 2;
     G.rally = 0;
     G.scoreP = 0;
     G.scoreA = 0;
@@ -174,25 +174,25 @@ const Pong = () => {
     const G = g.current;
     if (!G.W || !G.H) return;
 
-    const ph = Math.min(96, G.H * 0.2);
-    const keySpeed = G.H * 0.9;
+    const paddleLength = Math.min(96, G.W * 0.24);
+    const keySpeed = G.W * 0.9;
     const margin = PADDLE_MARGIN;
 
-    // Player paddle (left): keys adjust target, pointer sets target directly
-    if (G.keys.up) G.ty -= keySpeed * dt;
-    if (G.keys.down) G.ty += keySpeed * dt;
-    if (G.pointerY >= 0) G.ty = G.pointerY;
-    G.ty = clamp(G.ty, ph / 2 + 4, G.H - ph / 2 - 4);
-    G.py += (G.ty - G.py) * Math.min(1, dt * 16);
-    G.py = clamp(G.py, ph / 2 + 4, G.H - ph / 2 - 4);
+    // Player paddle (bottom): left/right keys adjust target, pointer follows x.
+    if (G.keys.left) G.tx -= keySpeed * dt;
+    if (G.keys.right) G.tx += keySpeed * dt;
+    if (G.pointerX >= 0) G.tx = G.pointerX;
+    G.tx = clamp(G.tx, paddleLength / 2 + 4, G.W - paddleLength / 2 - 4);
+    G.px += (G.tx - G.px) * Math.min(1, dt * 16);
+    G.px = clamp(G.px, paddleLength / 2 + 4, G.W - paddleLength / 2 - 4);
 
-    // CPU paddle (right): tracks ball with capped speed + deadzone
+    // CPU paddle (top): tracks the ball with capped speed and a small deadzone.
     const aiSpeed = Math.min(G.W, G.H) * 1.05;
     const deadzone = 10;
-    if (Math.abs(G.ball.y - G.ay) > deadzone) {
-      const dir = Math.sign(G.ball.y - G.ay);
-      G.ay += dir * Math.min(aiSpeed * dt, Math.abs(G.ball.y - G.ay) - deadzone);
-      G.ay = clamp(G.ay, ph / 2 + 4, G.H - ph / 2 - 4);
+    if (Math.abs(G.ball.x - G.ax) > deadzone) {
+      const dir = Math.sign(G.ball.x - G.ax);
+      G.ax += dir * Math.min(aiSpeed * dt, Math.abs(G.ball.x - G.ax) - deadzone);
+      G.ax = clamp(G.ax, paddleLength / 2 + 4, G.W - paddleLength / 2 - 4);
     }
 
     if (G.serveIn > 0) {
@@ -206,23 +206,23 @@ const Pong = () => {
     b.x += b.vx * dt;
     b.y += b.vy * dt;
 
-    // Top/bottom walls
-    if (b.y < BALL_R) { b.y = BALL_R; b.vy = Math.abs(b.vy); sfxWall(); }
-    if (b.y > G.H - BALL_R) { b.y = G.H - BALL_R; b.vy = -Math.abs(b.vy); sfxWall(); }
+    // Side walls.
+    if (b.x < BALL_R) { b.x = BALL_R; b.vx = Math.abs(b.vx); sfxWall(); }
+    if (b.x > G.W - BALL_R) { b.x = G.W - BALL_R; b.vx = -Math.abs(b.vx); sfxWall(); }
 
     const speed = Math.hypot(b.vx, b.vy);
     const maxSpeed = Math.min(G.W, G.H) * 1.6;
-    const playerFace = margin + PADDLE_W;   // right face of left paddle
-    const cpuFace = G.W - margin - PADDLE_W; // left face of right paddle
+    const playerFace = G.H - margin - PADDLE_THICKNESS; // top face of bottom paddle
+    const cpuFace = margin + PADDLE_THICKNESS; // bottom face of top paddle
 
-    const hitPaddle = (paddleY: number, faceX: number, dirX: number) => {
-      const rel = clamp((b.y - paddleY) / (ph / 2), -1, 1);
+    const hitPaddle = (paddleX: number, faceY: number, dirY: number) => {
+      const rel = clamp((b.x - paddleX) / (paddleLength / 2), -1, 1);
       const ang = rel * MAX_BOUNCE;
       const sp = Math.min(speed * SPEED_GAIN, maxSpeed);
-      b.vx = Math.cos(ang) * sp * dirX;
-      b.vy = Math.sin(ang) * sp;
-      // Place ball just outside the paddle face — no teleporting
-      b.x = dirX > 0 ? faceX + BALL_R + 0.5 : faceX - BALL_R - 0.5;
+      b.vx = Math.sin(ang) * sp;
+      b.vy = Math.cos(ang) * sp * dirY;
+      // Keep the ball just outside the paddle face after the bounce.
+      b.y = dirY > 0 ? faceY + BALL_R + 0.5 : faceY - BALL_R - 0.5;
       G.rally += 1;
       setRally(G.rally);
       if (G.rally > bestRef.current) {
@@ -234,33 +234,33 @@ const Pong = () => {
       sfxHit();
     };
 
-    // Swept paddle collisions: ball crossed the paddle plane this frame
-    const yOverlapPlayer = Math.abs(b.y - G.py) <= ph / 2 + BALL_R;
-    const yOverlapCpu = Math.abs(b.y - G.ay) <= ph / 2 + BALL_R;
+    // Swept paddle collisions: the ball crossed a paddle plane this frame.
+    const xOverlapPlayer = Math.abs(b.x - G.px) <= paddleLength / 2 + BALL_R;
+    const xOverlapCpu = Math.abs(b.x - G.ax) <= paddleLength / 2 + BALL_R;
 
-    if (b.vx < 0 && b.px - BALL_R >= playerFace && b.x - BALL_R <= playerFace && yOverlapPlayer) {
-      hitPaddle(G.py, playerFace, 1);
-    } else if (b.vx > 0 && b.px + BALL_R <= cpuFace && b.x + BALL_R >= cpuFace && yOverlapCpu) {
-      hitPaddle(G.ay, cpuFace, -1);
+    if (b.vy > 0 && b.py + BALL_R <= playerFace && b.y + BALL_R >= playerFace && xOverlapPlayer) {
+      hitPaddle(G.px, playerFace, -1);
+    } else if (b.vy < 0 && b.py - BALL_R >= cpuFace && b.y - BALL_R <= cpuFace && xOverlapCpu) {
+      hitPaddle(G.ax, cpuFace, 1);
     }
 
-    // Scoring — ball exits left/right
-    if (b.x + BALL_R < 0) {
+    // Scoring — the ball gets past the bottom or top paddle.
+    if (b.y - BALL_R > G.H) {
       G.scoreA += 1;
       setScore({ p: G.scoreP, a: G.scoreA });
       G.rally = 0;
       setRally(0);
       sfxScore();
       if (G.scoreA >= WIN_SCORE) { setWon(false); endMatch(); return; }
-      serve(-1); // serve toward the conceding side (player, left)
-    } else if (b.x - BALL_R > G.W) {
+      serve(1); // serve toward the player at the bottom.
+    } else if (b.y + BALL_R < 0) {
       G.scoreP += 1;
       setScore({ p: G.scoreP, a: G.scoreA });
       G.rally = 0;
       setRally(0);
       sfxScore();
       if (G.scoreP >= WIN_SCORE) { setWon(true); endMatch(); return; }
-      serve(1);
+      serve(-1); // serve toward the CPU at the top.
     }
   }, [serve, sfxWall, sfxHit, sfxScore, endMatch]);
 
@@ -268,37 +268,49 @@ const Pong = () => {
   function draw(ctx: CanvasRenderingContext2D, G: G) {
     const { W, H } = G;
     if (!W || !H) return;
-    const ph = Math.min(96, H * 0.2);
+    const paddleLength = Math.min(96, W * 0.24);
 
     ctx.fillStyle = COLORS.court;
     ctx.fillRect(0, 0, W, H);
 
-    // Center dashed line + circle
+    // Center dashed line + circle divide the portrait court into two ends.
     ctx.strokeStyle = COLORS.grid;
     ctx.lineWidth = 1;
     ctx.setLineDash([6, 8]);
     ctx.beginPath();
-    ctx.moveTo(W / 2, 0);
-    ctx.lineTo(W / 2, H);
+    ctx.moveTo(0, H / 2);
+    ctx.lineTo(W, H / 2);
     ctx.stroke();
     ctx.setLineDash([]);
     ctx.beginPath();
     ctx.arc(W / 2, H / 2, Math.min(W, H) * 0.09, 0, Math.PI * 2);
     ctx.stroke();
 
-    // Scores
-    ctx.font = '700 52px ui-monospace, Menlo, Consolas, monospace';
+    // CPU score sits at the top; player score sits near the bottom paddle.
+    ctx.font = `700 ${Math.max(28, Math.min(48, Math.min(W, H) * 0.13))}px ui-monospace, Menlo, Consolas, monospace`;
     ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const scoreInset = Math.max(68, Math.min(96, H * 0.24));
     ctx.fillStyle = COLORS.player;
-    ctx.fillText(String(G.scoreP), W / 2 - Math.min(W, H) * 0.2, Math.min(W, H) * 0.11 + 18);
+    ctx.fillText(String(G.scoreP), W / 2, H - scoreInset);
     ctx.fillStyle = COLORS.cpu;
-    ctx.fillText(String(G.scoreA), W / 2 + Math.min(W, H) * 0.2, Math.min(W, H) * 0.11 + 18);
+    ctx.fillText(String(G.scoreA), W / 2, scoreInset);
 
-    // Paddles (vertical bars on left/right edges)
+    // Horizontal paddles sit at the bottom and top edges.
     ctx.fillStyle = COLORS.player;
-    ctx.fillRect(PADDLE_MARGIN, G.py - ph / 2, PADDLE_W, ph);
+    ctx.fillRect(
+      G.px - paddleLength / 2,
+      H - PADDLE_MARGIN - PADDLE_THICKNESS,
+      paddleLength,
+      PADDLE_THICKNESS,
+    );
     ctx.fillStyle = COLORS.cpu;
-    ctx.fillRect(W - PADDLE_MARGIN - PADDLE_W, G.ay - ph / 2, PADDLE_W, ph);
+    ctx.fillRect(
+      G.ax - paddleLength / 2,
+      PADDLE_MARGIN,
+      paddleLength,
+      PADDLE_THICKNESS,
+    );
 
     // Ball (pulses while serving)
     const b = G.ball;
@@ -331,11 +343,20 @@ const Pong = () => {
       G.W = w;
       G.H = h;
       if (first) {
-        G.py = G.ty = G.ay = h / 2;
+        G.px = G.tx = G.ax = w / 2;
         G.ball.x = w / 2;
         G.ball.y = h / 2;
         G.ball.px = G.ball.x;
         G.ball.py = G.ball.y;
+      } else {
+        const halfPaddle = Math.min(96, w * 0.24) / 2 + 4;
+        G.px = clamp(G.px, halfPaddle, w - halfPaddle);
+        G.tx = clamp(G.tx, halfPaddle, w - halfPaddle);
+        G.ax = clamp(G.ax, halfPaddle, w - halfPaddle);
+        G.ball.x = clamp(G.ball.x, BALL_R, w - BALL_R);
+        G.ball.px = clamp(G.ball.px, BALL_R, w - BALL_R);
+        G.ball.y = clamp(G.ball.y, BALL_R, h - BALL_R);
+        G.ball.py = clamp(G.ball.py, BALL_R, h - BALL_R);
       }
     };
     resize();
@@ -365,10 +386,10 @@ const Pong = () => {
     const wrap = wrapRef.current;
     if (!wrap) return;
     const rect = wrap.getBoundingClientRect();
-    const y = e.clientY - rect.top;
-    const ph = Math.min(96, g.current.H * 0.2);
-    g.current.pointerY = clamp(y, ph / 2 + 4, g.current.H - ph / 2 - 4);
-    g.current.ty = g.current.pointerY;
+    const x = e.clientX - rect.left;
+    const halfPaddle = Math.min(96, g.current.W * 0.24) / 2 + 4;
+    g.current.pointerX = clamp(x, halfPaddle, g.current.W - halfPaddle);
+    g.current.tx = g.current.pointerX;
   };
 
   const onPointerDown = () => {
@@ -378,8 +399,8 @@ const Pong = () => {
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const k = e.key;
-      if (k === 'ArrowUp' || k === 'w' || k === 'W') { g.current.keys.up = true; g.current.pointerY = -1; e.preventDefault(); return; }
-      if (k === 'ArrowDown' || k === 's' || k === 'S') { g.current.keys.down = true; g.current.pointerY = -1; e.preventDefault(); return; }
+      if (k === 'ArrowLeft' || k === 'a' || k === 'A') { g.current.keys.left = true; g.current.pointerX = -1; e.preventDefault(); return; }
+      if (k === 'ArrowRight' || k === 'd' || k === 'D') { g.current.keys.right = true; g.current.pointerX = -1; e.preventDefault(); return; }
       if (k === ' ' || k === 'Enter' || k === 'p' || k === 'P') {
         e.preventDefault();
         if (statusRef.current === 'playing' || statusRef.current === 'paused') togglePause();
@@ -389,8 +410,8 @@ const Pong = () => {
       if (k === 'm' || k === 'M') toggleMute();
     };
     const onKeyUp = (e: KeyboardEvent) => {
-      if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') g.current.keys.up = false;
-      if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') g.current.keys.down = false;
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') g.current.keys.left = false;
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') g.current.keys.right = false;
     };
     const onVisibility = () => {
       if (document.hidden && statusRef.current === 'playing') togglePause();
@@ -429,7 +450,7 @@ const Pong = () => {
               <>
                 <div className={styles.overlayTitle}>PONG</div>
                 <div className={styles.overlaySub}>First to {WIN_SCORE} · You vs CPU</div>
-                <div className={styles.overlayHint}>Move mouse / drag / up-down keys — first to {WIN_SCORE} wins</div>
+                <div className={styles.overlayHint}>Move mouse / drag / left-right keys — first to {WIN_SCORE} wins</div>
                 <button className={styles.actionBtn} onClick={startGame}>Start</button>
               </>
             )}

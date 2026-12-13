@@ -39,7 +39,12 @@ const Home = () => {
 
         <main className={styles.list}>
           {GAMES.map((game) => (
-            <Link key={game.id} href={`/play/${game.id}`} className={styles.row}>
+            <Link
+              key={game.id}
+              href={`/play/${game.id}`}
+              className={styles.row}
+              style={{ '--row-accent': game.accent } as React.CSSProperties}
+            >
               <span className={styles.rowIdx}>{game.index}</span>
               <span>
                 <span className={styles.rowTitle}>{game.title}</span>
