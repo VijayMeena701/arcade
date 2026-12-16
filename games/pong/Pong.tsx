@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { onArcadePause } from '@/components/arcade/mobile';
 import styles from './Pong.module.css';
 
 type Status = 'ready' | 'playing' | 'paused' | 'over';
@@ -392,8 +393,11 @@ const Pong = () => {
     g.current.tx = g.current.pointerX;
   };
 
-  const onPointerDown = () => {
+  const onPointerDown = (e: React.PointerEvent) => {
+    if ((e.target as HTMLElement).closest('button')) return;
+    onPointerMove(e);
     if (statusRef.current === 'ready' || statusRef.current === 'over') startGame();
+    else if (statusRef.current === 'paused') togglePause();
   };
 
   useEffect(() => {
@@ -413,17 +417,16 @@ const Pong = () => {
       if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') g.current.keys.left = false;
       if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') g.current.keys.right = false;
     };
-    const onVisibility = () => {
-      if (document.hidden && statusRef.current === 'playing') togglePause();
-    };
+    const offPause = onArcadePause(() => {
+      if (statusRef.current === 'playing') togglePause();
+    });
 
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('keyup', onKeyUp);
-    document.addEventListener('visibilitychange', onVisibility);
     return () => {
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
-      document.removeEventListener('visibilitychange', onVisibility);
+      offPause();
     };
   }, [startGame, togglePause, toggleMute]);
 
@@ -434,14 +437,21 @@ const Pong = () => {
         <div className={styles.stat}><span>Cpu</span><strong>{score.a}</strong></div>
         <div className={styles.stat}><span>Rally</span><strong>{rally}</strong></div>
         <div className={styles.stat}><span>Best</span><strong>{best}</strong></div>
-        <button className={styles.soundBtn} onClick={toggleMute}>{muted ? '[SND:OFF]' : '[SND:ON]'}</button>
+        <div className={styles.hudButtons}>
+          <button className={styles.soundBtn} onClick={togglePause} disabled={status === 'ready' || status === 'over'}>
+            {status === 'paused' ? '[RESUME]' : '[PAUSE]'}
+          </button>
+          <button className={styles.soundBtn} onClick={toggleMute}>{muted ? '[SND:OFF]' : '[SND:ON]'}</button>
+        </div>
       </div>
 
+      <div className={styles.stage}>
       <div
         className={styles.wrap}
         ref={wrapRef}
         onPointerMove={onPointerMove}
         onPointerDown={onPointerDown}
+        onContextMenu={(e) => e.preventDefault()}
       >
         <canvas ref={canvasRef} className={styles.canvas} />
         {status !== 'playing' && (
@@ -450,7 +460,7 @@ const Pong = () => {
               <>
                 <div className={styles.overlayTitle}>PONG</div>
                 <div className={styles.overlaySub}>First to {WIN_SCORE} · You vs CPU</div>
-                <div className={styles.overlayHint}>Move mouse / drag / left-right keys — first to {WIN_SCORE} wins</div>
+                <div className={styles.overlayHint}>Drag anywhere to slide your paddle · ← → keys on desktop</div>
                 <button className={styles.actionBtn} onClick={startGame}>Start</button>
               </>
             )}
@@ -458,7 +468,7 @@ const Pong = () => {
               <>
                 <div className={styles.overlayTitle}>Paused</div>
                 <button className={styles.actionBtn} onClick={togglePause}>Resume</button>
-                <div className={styles.overlayHint}>Press Space to resume</div>
+                <div className={styles.overlayHint}>Press Space or tap to resume</div>
               </>
             )}
             {status === 'over' && (
@@ -467,11 +477,12 @@ const Pong = () => {
                 {newBest && <div className={styles.newBest}>NEW BEST RALLY!</div>}
                 <div className={styles.overlaySub}>Final {score.p} — {score.a} · Best rally {best}</div>
                 <button className={styles.actionBtn} onClick={startGame}>Play Again</button>
-                <div className={styles.overlayHint}>Press Space to restart</div>
+                <div className={styles.overlayHint}>Press Space or tap to restart</div>
               </>
             )}
           </div>
         )}
+      </div>
       </div>
     </>
   );

@@ -1,4 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { ARCADE_PAUSE_EVENT, HoldButton, PressButton, bindGridGestures } from '@/components/arcade/mobile';
+import pad from '@/components/arcade/TouchPad.module.css';
 import styles from './DrMario.module.css';
 
 type Status = 'ready' | 'playing' | 'paused' | 'over';
@@ -326,7 +328,7 @@ const DrMario = () => {
 
     const metrics = () => {
       // bottle occupies center of canvas
-      G.cellW = Math.min(G.W * 0.5 / COLS, (G.H * 0.8) / ROWS);
+      G.cellW = Math.min((G.W * 0.86) / COLS, (G.H * 0.9) / ROWS);
       G.cellH = G.cellW;
       G.bottleX = (G.W - COLS * G.cellW) / 2;
       G.bottleY = (G.H - ROWS * G.cellW) / 2;
@@ -637,9 +639,14 @@ const DrMario = () => {
       if (document.hidden && statusRef.current === 'playing') togglePause();
     };
 
+    const onPauseRequest = () => {
+      if (statusRef.current === 'playing') togglePause();
+    };
+
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('keyup', onKeyUp);
     document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener(ARCADE_PAUSE_EVENT, onPauseRequest);
 
     // ---------- game loop ----------
     let raf = 0;
@@ -658,6 +665,7 @@ const DrMario = () => {
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
       document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener(ARCADE_PAUSE_EVENT, onPauseRequest);
     };
   }, []);
 
@@ -700,12 +708,28 @@ const DrMario = () => {
     resize();
     const ro = new ResizeObserver(resize);
     ro.observe(wrap);
-    return () => ro.disconnect();
+    const unbind = bindGridGestures(wrap, {
+      cellPx: () => g.current.cellW,
+      enabled: () => statusRef.current === 'playing',
+      onTap: () => apiRef.current.rotate?.(),
+      onStep: (dir) => {
+        const side = dir < 0 ? apiRef.current.left : apiRef.current.right;
+        side?.(true);
+        side?.(false);
+      },
+      onSoftDrop: (down) => apiRef.current.softDrop?.(down),
+      onHardDrop: () => apiRef.current.hardDrop?.(),
+    });
+    return () => {
+      ro.disconnect();
+      unbind();
+    };
   }, []);
 
   const handleOverlayPointer = (e: React.PointerEvent) => {
     if ((e.target as HTMLElement).closest('button')) return;
     if (status === 'ready' || status === 'over') apiRef.current.start?.();
+    else if (status === 'paused') apiRef.current.pause?.();
   };
 
   return (
@@ -714,7 +738,12 @@ const DrMario = () => {
         <div className={styles.stat}><span>Score</span><strong>{score}</strong></div>
         <div className={styles.stat}><span>Hi-Score</span><strong>{Math.max(best, score)}</strong></div>
         <div className={styles.stat}><span>Level</span><strong>{level}</strong></div>
-        <button className={styles.soundBtn} onClick={() => apiRef.current.mute?.()}>[SND:{muted ? 'OFF' : 'ON'}]</button>
+        <div className={styles.hudButtons}>
+          <button className={styles.soundBtn} onClick={() => apiRef.current.pause?.()} disabled={status === 'ready' || status === 'over'}>
+            {status === 'paused' ? '[RESUME]' : '[PAUSE]'}
+          </button>
+          <button className={styles.soundBtn} onClick={() => apiRef.current.mute?.()}>[SND:{muted ? 'OFF' : 'ON'}]</button>
+        </div>
       </div>
 
       <div className={styles.wrap} ref={wrapRef}>
@@ -726,6 +755,7 @@ const DrMario = () => {
                 <div className={styles.overlayTitle}>DR. MARIO</div>
                 <div className={styles.overlaySub}>Match 4 in a row or column to clear</div>
                 <div className={styles.overlayHint}>←→ MOVE · ↑ ROTATE · ↓ SOFT DROP · SPACE HARD DROP</div>
+                <div className={styles.touchHint}>Tap to rotate · drag to move · flick down to drop</div>
                 <button className={styles.actionBtn} onClick={() => apiRef.current.start?.()}>Start</button>
               </>
             )}
@@ -748,26 +778,16 @@ const DrMario = () => {
         )}
       </div>
 
-      <div className={styles.controls}>
-        <button className={styles.ctrlBtn} aria-label="Move left"
-          onPointerDown={() => apiRef.current.left?.(true)}
-          onPointerUp={() => apiRef.current.left?.(false)}
-          onPointerLeave={() => apiRef.current.left?.(false)}
-          onPointerCancel={() => apiRef.current.left?.(false)}>&#9664;</button>
-        <button className={styles.ctrlBtn} aria-label="Move right"
-          onPointerDown={() => apiRef.current.right?.(true)}
-          onPointerUp={() => apiRef.current.right?.(false)}
-          onPointerLeave={() => apiRef.current.right?.(false)}
-          onPointerCancel={() => apiRef.current.right?.(false)}>&#9654;</button>
-        <button className={styles.ctrlBtn} aria-label="Rotate"
-          onPointerDown={() => apiRef.current.rotate?.()}>&#8635;</button>
-        <button className={styles.ctrlBtn} aria-label="Soft drop"
-          onPointerDown={() => apiRef.current.softDrop?.(true)}
-          onPointerUp={() => apiRef.current.softDrop?.(false)}
-          onPointerLeave={() => apiRef.current.softDrop?.(false)}
-          onPointerCancel={() => apiRef.current.softDrop?.(false)}>&#9660;</button>
-        <button className={styles.ctrlBtn} aria-label="Hard drop"
-          onPointerDown={() => apiRef.current.hardDrop?.()}>&#10515;</button>
+      <div className={pad.pad}>
+        <div className={pad.cluster}>
+          <HoldButton className={pad.btn} label="Move left" onHold={(d) => apiRef.current.left?.(d)}>&#9664;</HoldButton>
+          <HoldButton className={pad.btn} label="Move right" onHold={(d) => apiRef.current.right?.(d)}>&#9654;</HoldButton>
+        </div>
+        <div className={pad.cluster}>
+          <HoldButton className={pad.btn} label="Soft drop" onHold={(d) => apiRef.current.softDrop?.(d)}>&#9660;</HoldButton>
+          <PressButton className={pad.btn} label="Rotate" onPress={() => apiRef.current.rotate?.()}>&#8635;</PressButton>
+          <PressButton className={pad.btn} label="Hard drop" onPress={() => apiRef.current.hardDrop?.()}>&#10515;</PressButton>
+        </div>
       </div>
     </>
   );

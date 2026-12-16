@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { ARCADE_PAUSE_EVENT } from '@/components/arcade/mobile';
 import styles from './Breakout.module.css';
 
 type Status = 'ready' | 'playing' | 'paused' | 'over';
@@ -480,9 +481,14 @@ const Breakout = () => {
       if (document.hidden && statusRef.current === 'playing') togglePause();
     };
 
+    const onPauseRequest = () => {
+      if (statusRef.current === 'playing') togglePause();
+    };
+
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('keyup', onKeyUp);
     document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener(ARCADE_PAUSE_EVENT, onPauseRequest);
 
     // ---------- game loop ----------
     let raf = 0;
@@ -513,6 +519,7 @@ const Breakout = () => {
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
       document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener(ARCADE_PAUSE_EVENT, onPauseRequest);
     };
   }, []);
 
@@ -563,33 +570,29 @@ const Breakout = () => {
       apiRef.current.setPointer?.(e.clientX - rect.left);
     };
     const onPointerDown = (e: PointerEvent) => {
+      // Overlay buttons handle their own clicks; don't also start/launch here.
+      if ((e.target as HTMLElement).closest('button')) return;
       const rect = wrap.getBoundingClientRect();
       apiRef.current.setPointer?.(e.clientX - rect.left);
       if (statusRef.current === 'playing' && !g.current.launched) apiRef.current.launch?.();
       else if (statusRef.current === 'ready' || statusRef.current === 'over') apiRef.current.start?.();
-      void e;
+      else if (statusRef.current === 'paused') apiRef.current.pause?.();
     };
+    const onContext = (e: Event) => e.preventDefault();
 
     resize();
     const ro = new ResizeObserver(resize);
     ro.observe(wrap);
     wrap.addEventListener('pointermove', onPointerMove);
     wrap.addEventListener('pointerdown', onPointerDown);
+    wrap.addEventListener('contextmenu', onContext);
     return () => {
       ro.disconnect();
       wrap.removeEventListener('pointermove', onPointerMove);
       wrap.removeEventListener('pointerdown', onPointerDown);
+      wrap.removeEventListener('contextmenu', onContext);
     };
   }, []);
-
-  const handleOverlayPointer = (e: React.PointerEvent) => {
-    if ((e.target as HTMLElement).closest('button')) return;
-    onFlapSafe();
-  };
-  const onFlapSafe = () => {
-    if (status === 'ready' || status === 'over') apiRef.current.start?.();
-    else if (status === 'playing') apiRef.current.launch?.();
-  };
 
   return (
     <>
@@ -598,18 +601,21 @@ const Breakout = () => {
         <div className={styles.stat}><span>Level</span><strong>{level}</strong></div>
         <div className={styles.stat}><span>Lives</span><strong>{lives}</strong></div>
         <div className={styles.stat}><span>Best</span><strong>{Math.max(best, score)}</strong></div>
+        <button className={styles.soundBtn} onClick={() => apiRef.current.pause?.()} disabled={status === 'ready' || status === 'over'}>
+          {status === 'paused' ? '[RESUME]' : '[PAUSE]'}
+        </button>
         <button className={styles.soundBtn} onClick={() => apiRef.current.mute?.()}>[SND:{muted ? 'OFF' : 'ON'}]</button>
       </div>
 
       <div className={styles.wrap} ref={wrapRef}>
         <canvas ref={canvasRef} className={styles.canvas} />
         {status !== 'playing' && (
-          <div className={styles.overlay} onPointerDown={handleOverlayPointer}>
+          <div className={styles.overlay}>
             {status === 'ready' && (
               <>
                 <div className={styles.overlayTitle}>BREAKOUT</div>
                 <div className={styles.overlaySub}>Clear the wall. Don&apos;t drop the ball.</div>
-                <div className={styles.overlayHint}>MOUSE / ←→ to move · SPACE or CLICK to launch</div>
+                <div className={styles.overlayHint}>DRAG / MOUSE / ←→ to move · TAP / SPACE to launch</div>
                 <button className={styles.actionBtn} onClick={() => apiRef.current.start?.()}>Start</button>
               </>
             )}
@@ -617,7 +623,7 @@ const Breakout = () => {
               <>
                 <div className={styles.overlayTitle}>Paused</div>
                 <button className={styles.actionBtn} onClick={() => apiRef.current.pause?.()}>Resume</button>
-                <div className={styles.overlayHint}>Press P to resume</div>
+                <div className={styles.overlayHint}>Press P or tap to resume</div>
               </>
             )}
             {status === 'over' && (

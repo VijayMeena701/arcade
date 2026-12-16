@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { ARCADE_PAUSE_EVENT } from '@/components/arcade/mobile';
 import styles from './SnakeGame.module.css';
 
 type Position = [number, number];
@@ -75,7 +76,7 @@ const SnakeGame = () => {
     const foodsEatenRef = useRef(0);
     const mutedRef = useRef(false);
     const audioRef = useRef<AudioContext | null>(null);
-    const touchStartRef = useRef<[number, number] | null>(null);
+    const swipeRef = useRef<{ id: number; x: number; y: number; moved: boolean } | null>(null);
     const stageRef = useRef<HTMLDivElement>(null);
 
     // ---------- synced setters ----------
@@ -326,37 +327,58 @@ const SnakeGame = () => {
         const onVisibility = () => {
             if (document.hidden && statusRef.current === 'playing') togglePause();
         };
+        const onPauseRequest = () => {
+            if (statusRef.current === 'playing') togglePause();
+        };
 
         window.addEventListener('keydown', onKey);
         document.addEventListener('visibilitychange', onVisibility);
+        window.addEventListener(ARCADE_PAUSE_EVENT, onPauseRequest);
         return () => {
             window.removeEventListener('keydown', onKey);
             document.removeEventListener('visibilitychange', onVisibility);
+            window.removeEventListener(ARCADE_PAUSE_EVENT, onPauseRequest);
         };
     }, [queueDirection, startGame, togglePause, toggleMute]);
 
     // ---------- touch controls ----------
-    const onTouchStart = (e: React.TouchEvent) => {
-        const t = e.touches[0];
-        touchStartRef.current = [t.clientX, t.clientY];
+    // Swipes are read live on the whole stage: a direction fires as soon as the
+    // finger travels far enough, and the origin resets so turns can be chained
+    // without lifting the finger.
+    const SWIPE_PX = 22;
+
+    const onStagePointerDown = (e: React.PointerEvent) => {
+        if (e.pointerType === 'mouse' || (e.target as HTMLElement).closest('button')) return;
+        swipeRef.current = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false };
+        try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* synthetic pointer */ }
     };
 
-    const onTouchEnd = (e: React.TouchEvent) => {
-        const start = touchStartRef.current;
-        touchStartRef.current = null;
-        if (!start) return;
-        const t = e.changedTouches[0];
-        const dx = t.clientX - start[0];
-        const dy = t.clientY - start[1];
-
-        if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) {
-            // Tap
-            if (statusRef.current !== 'playing') startGame();
-            return;
-        }
-        if (statusRef.current === 'ready' || statusRef.current === 'gameover') return;
+    const onStagePointerMove = (e: React.PointerEvent) => {
+        const s = swipeRef.current;
+        if (!s || s.id !== e.pointerId || statusRef.current !== 'playing') return;
+        const dx = e.clientX - s.x;
+        const dy = e.clientY - s.y;
+        if (Math.max(Math.abs(dx), Math.abs(dy)) < SWIPE_PX) return;
         if (Math.abs(dx) > Math.abs(dy)) queueDirection(dx > 0 ? 'RIGHT' : 'LEFT');
         else queueDirection(dy > 0 ? 'DOWN' : 'UP');
+        s.x = e.clientX;
+        s.y = e.clientY;
+        s.moved = true;
+    };
+
+    const onStagePointerUp = (e: React.PointerEvent) => {
+        const s = swipeRef.current;
+        if (!s || s.id !== e.pointerId) return;
+        swipeRef.current = null;
+        if (s.moved || e.type === 'pointercancel') return;
+        if (statusRef.current === 'paused') togglePause();
+        else if (statusRef.current !== 'playing') startGame();
+    };
+
+    const pressDirection = (d: Direction) => {
+        if (statusRef.current === 'ready' || statusRef.current === 'gameover') startGame();
+        else if (statusRef.current === 'paused') togglePause();
+        queueDirection(d);
     };
 
     // ---------- board sizing ----------
@@ -437,12 +459,24 @@ const SnakeGame = () => {
                     <span>Tick</span>
                     <strong>{speed}ms</strong>
                 </div>
-                <button className={styles.soundBtn} onClick={toggleMute}>
-                    {muted ? '[SND:OFF]' : '[SND:ON]'}
-                </button>
+                <div className={styles.hudButtons}>
+                    <button className={styles.soundBtn} onClick={togglePause} disabled={status === 'ready' || status === 'gameover'}>
+                        {status === 'paused' ? '[RESUME]' : '[PAUSE]'}
+                    </button>
+                    <button className={styles.soundBtn} onClick={toggleMute}>
+                        {muted ? '[SND:OFF]' : '[SND:ON]'}
+                    </button>
+                </div>
             </div>
 
-            <div className={styles.stage} ref={stageRef}>
+            <div
+                className={styles.stage}
+                ref={stageRef}
+                onPointerDown={onStagePointerDown}
+                onPointerMove={onStagePointerMove}
+                onPointerUp={onStagePointerUp}
+                onPointerCancel={onStagePointerUp}
+            >
             <div
                 className={styles.board}
                 style={{
@@ -453,8 +487,6 @@ const SnakeGame = () => {
                     backgroundImage: `linear-gradient(rgba(92, 200, 255, 0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(92, 200, 255, 0.07) 1px, transparent 1px)`,
                     backgroundSize: `${cellSize}px ${cellSize}px`,
                 }}
-                onTouchStart={onTouchStart}
-                onTouchEnd={onTouchEnd}
             >
                 <div className={styles.regMark} data-corner="tl" />
                 <div className={styles.regMark} data-corner="tr" />
@@ -498,7 +530,7 @@ const SnakeGame = () => {
                             <>
                                 <div className={styles.overlayTitle}>Snake</div>
                                 <div className={styles.overlaySub}>Eat the apples. Don&apos;t hit the walls or yourself.</div>
-                                <div className={styles.overlayHint}>Press Space or tap Start</div>
+                                <div className={styles.overlayHint}>Press Space or tap to start</div>
                                 <button className={styles.actionBtn} onClick={startGame}>Start</button>
                             </>
                         )}
@@ -506,7 +538,7 @@ const SnakeGame = () => {
                             <>
                                 <div className={styles.overlayTitle}>Paused</div>
                                 <button className={styles.actionBtn} onClick={togglePause}>Resume</button>
-                                <div className={styles.overlayHint}>Press Space to resume</div>
+                                <div className={styles.overlayHint}>Press Space or tap to resume</div>
                             </>
                         )}
                         {status === 'gameover' && (
@@ -515,7 +547,7 @@ const SnakeGame = () => {
                                 {isNewBest && score > 0 && <div className={styles.newBest}>NEW BEST!</div>}
                                 <div className={styles.overlaySub}>Score: {score} · Best: {best}</div>
                                 <button className={styles.actionBtn} onClick={startGame}>Play Again</button>
-                                <div className={styles.overlayHint}>Press Space to restart</div>
+                                <div className={styles.overlayHint}>Press Space or tap to restart</div>
                             </>
                         )}
                     </div>
@@ -524,10 +556,10 @@ const SnakeGame = () => {
             </div>
 
             <div className={styles.dpad}>
-                <button className={styles.dpadBtn} onPointerDown={() => queueDirection('UP')} aria-label="Move up">&#8593;</button>
-                <button className={styles.dpadBtn} onPointerDown={() => queueDirection('LEFT')} aria-label="Move left">&#8592;</button>
-                <button className={styles.dpadBtn} onPointerDown={() => queueDirection('DOWN')} aria-label="Move down">&#8595;</button>
-                <button className={styles.dpadBtn} onPointerDown={() => queueDirection('RIGHT')} aria-label="Move right">&#8594;</button>
+                <button className={`${styles.dpadBtn} ${styles.dpadUp}`} onPointerDown={(e) => { e.preventDefault(); pressDirection('UP'); }} aria-label="Move up">&#9650;</button>
+                <button className={`${styles.dpadBtn} ${styles.dpadLeft}`} onPointerDown={(e) => { e.preventDefault(); pressDirection('LEFT'); }} aria-label="Move left">&#9664;</button>
+                <button className={`${styles.dpadBtn} ${styles.dpadDown}`} onPointerDown={(e) => { e.preventDefault(); pressDirection('DOWN'); }} aria-label="Move down">&#9660;</button>
+                <button className={`${styles.dpadBtn} ${styles.dpadRight}`} onPointerDown={(e) => { e.preventDefault(); pressDirection('RIGHT'); }} aria-label="Move right">&#9654;</button>
             </div>
         </>
     );

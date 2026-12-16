@@ -29,6 +29,9 @@ html, body, #__next {
   background: var(--bg);
   color: var(--text);
   -webkit-font-smoothing: antialiased;
+  overscroll-behavior: none;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 *, *::before, *::after {
@@ -47,6 +50,18 @@ a:hover {
 button {
   font-family: inherit;
   outline: none;
+  /* No double-tap zoom or 300ms delay on taps */
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Touch devices: no text selection or callouts on long-press while playing */
+@media (pointer: coarse) {
+  body {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
 }
 
 ::selection {

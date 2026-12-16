@@ -44,14 +44,21 @@
   cursor: pointer;
 }
 
-.soundBtn:hover {
+.soundBtn:hover:not(:disabled) {
   color: var(--ink);
   border-color: var(--accent);
+}
+
+.soundBtn:disabled {
+  opacity: 0.4;
+  cursor: default;
 }
 
 .wrap {
   position: relative;
   flex: 1;
+  margin-top: 6px;
+  touch-action: none;
   width: 100%;
   max-width: 640px;
   min-height: 0;
@@ -114,4 +121,20 @@
 
 .actionBtn:hover {
   filter: brightness(1.15);
+}
+
+@media (max-width: 640px) {
+  .hud {
+    gap: 6px;
+  }
+
+  .stat {
+    min-width: 0;
+    padding: 4px 10px;
+  }
+
+  .soundBtn {
+    padding: 7px 8px;
+    font-size: 10px;
+  }
 }

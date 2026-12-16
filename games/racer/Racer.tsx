@@ -1,4 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { ARCADE_PAUSE_EVENT, HoldButton } from '@/components/arcade/mobile';
+import pad from '@/components/arcade/TouchPad.module.css';
 import styles from './Racer.module.css';
 
 type Status = 'ready' | 'playing' | 'paused' | 'over';
@@ -853,10 +855,16 @@ const Racer = () => {
       }
     };
 
+    const onPauseRequest = () => {
+      clearKeys();
+      if (statusRef.current === 'playing') togglePause();
+    };
+
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('keyup', onKeyUp);
     window.addEventListener('blur', clearKeys);
     document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener(ARCADE_PAUSE_EVENT, onPauseRequest);
 
     // ---------- game loop ----------
     let raf = 0;
@@ -884,6 +892,7 @@ const Racer = () => {
       window.removeEventListener('keyup', onKeyUp);
       window.removeEventListener('blur', clearKeys);
       document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener(ARCADE_PAUSE_EVENT, onPauseRequest);
     };
   }, []);
 
@@ -926,6 +935,7 @@ const Racer = () => {
   const handleOverlayPointer = (e: React.PointerEvent) => {
     if ((e.target as HTMLElement).closest('button')) return;
     if (status === 'ready' || status === 'over') apiRef.current.start?.();
+    else if (status === 'paused') apiRef.current.pause?.();
   };
 
   const nextLevel = () => {
@@ -941,11 +951,28 @@ const Racer = () => {
         <div className={styles.stat}><span>Track</span><strong>{level}/3</strong></div>
         <div className={styles.stat}><span>Score</span><strong>{totalScore}</strong></div>
         <div className={styles.stat}><span>Hi</span><strong>{best}</strong></div>
-        <button className={styles.soundBtn} onClick={() => apiRef.current.mute?.()}>[SND:{muted ? 'OFF' : 'ON'}]</button>
+        <div className={styles.hudButtons}>
+          <button className={styles.soundBtn} onClick={() => apiRef.current.pause?.()} disabled={status !== 'playing' && status !== 'paused'}>
+            {status === 'paused' ? '[RESUME]' : '[PAUSE]'}
+          </button>
+          <button className={styles.soundBtn} onClick={() => apiRef.current.mute?.()}>[SND:{muted ? 'OFF' : 'ON'}]</button>
+        </div>
       </div>
 
       <div className={styles.wrap} ref={wrapRef}>
         <canvas ref={canvasRef} className={styles.canvas} />
+        {status === 'playing' && (
+          <div className={pad.overlayPad}>
+            <div className={pad.cluster}>
+              <HoldButton className={pad.btn} label="Steer left" onHold={(d) => apiRef.current.key?.('left', d)}>&#9664;</HoldButton>
+              <HoldButton className={pad.btn} label="Steer right" onHold={(d) => apiRef.current.key?.('right', d)}>&#9654;</HoldButton>
+            </div>
+            <div className={pad.cluster}>
+              <HoldButton className={`${pad.btn} ${pad.btnText}`} label="Brake" onHold={(d) => apiRef.current.key?.('down', d)}>BRK</HoldButton>
+              <HoldButton className={`${pad.btn} ${pad.btnWide} ${pad.btnText}`} label="Gas" onHold={(d) => apiRef.current.key?.('up', d)}>GAS</HoldButton>
+            </div>
+          </div>
+        )}
         {status !== 'playing' && (
           <div className={styles.overlay} onPointerDown={handleOverlayPointer}>
             {status === 'ready' && (
@@ -953,6 +980,7 @@ const Racer = () => {
                 <div className={styles.overlayTitle}>TOP RACER</div>
                 <div className={styles.overlaySub}>3 tracks · 3 laps each · {AI_COUNT} rivals</div>
                 <div className={styles.overlayHint}>↑ GAS · ↓ BRAKE · ←→ STEER · corner wide or go slow</div>
+                <div className={styles.touchHint}>Left thumb steers · right thumb holds GAS / BRK</div>
                 <button className={styles.actionBtn} onClick={() => apiRef.current.start?.()}>Start</button>
               </>
             )}
@@ -980,28 +1008,6 @@ const Racer = () => {
         )}
       </div>
 
-      <div className={styles.controls}>
-        <button className={styles.ctrlBtn} aria-label="Steer left"
-          onPointerDown={() => apiRef.current.key?.('left', true)}
-          onPointerUp={() => apiRef.current.key?.('left', false)}
-          onPointerLeave={() => apiRef.current.key?.('left', false)}
-          onPointerCancel={() => apiRef.current.key?.('left', false)}>&#9664;</button>
-        <button className={styles.ctrlBtn} aria-label="Steer right"
-          onPointerDown={() => apiRef.current.key?.('right', true)}
-          onPointerUp={() => apiRef.current.key?.('right', false)}
-          onPointerLeave={() => apiRef.current.key?.('right', false)}
-          onPointerCancel={() => apiRef.current.key?.('right', false)}>&#9654;</button>
-        <button className={styles.ctrlBtn} aria-label="Brake"
-          onPointerDown={() => apiRef.current.key?.('down', true)}
-          onPointerUp={() => apiRef.current.key?.('down', false)}
-          onPointerLeave={() => apiRef.current.key?.('down', false)}
-          onPointerCancel={() => apiRef.current.key?.('down', false)}>BRK</button>
-        <button className={styles.ctrlBtn} aria-label="Gas"
-          onPointerDown={() => apiRef.current.key?.('up', true)}
-          onPointerUp={() => apiRef.current.key?.('up', false)}
-          onPointerLeave={() => apiRef.current.key?.('up', false)}
-          onPointerCancel={() => apiRef.current.key?.('up', false)}>GAS</button>
-      </div>
     </>
   );
 };

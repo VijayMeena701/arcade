@@ -7,7 +7,11 @@ export type GameDef = {
   tagline: string;
   description: string;
   controls: string;
+  /** Short control hint shown on touch devices. */
+  touchControls: string;
   accent: string;
+  /** Phone orientation the game is designed for; tablets and desktops can use any. */
+  orientation: 'portrait' | 'landscape' | 'any';
   load: () => Promise<{ default: ComponentType }>;
 };
 
@@ -20,7 +24,9 @@ export const GAMES: GameDef[] = [
     description:
       "The classic arcade snake. Eat targets, grow longer, and don't hit the walls — or yourself. Golden bonuses are worth extra.",
     controls: 'ARROWS / WASD / SWIPE',
+    touchControls: 'SWIPE OR D-PAD',
     accent: '#5cc8ff',
+    orientation: 'portrait',
     load: () => import('@/games/snake'),
   },
   {
@@ -31,7 +37,9 @@ export const GAMES: GameDef[] = [
     description:
       'The original arcade sport. Slide your paddle, angle your shots, and out-rally the CPU. Every hit makes the ball faster.',
     controls: 'MOUSE / DRAG / LEFT-RIGHT',
+    touchControls: 'DRAG TO MOVE',
     accent: '#ffb454',
+    orientation: 'portrait',
     load: () => import('@/games/pong'),
   },
   {
@@ -42,7 +50,9 @@ export const GAMES: GameDef[] = [
     description:
       'The falling-block legend. Rotate, slide, and clear lines before the stack reaches the top. Hold your best piece for later.',
     controls: '←→/AD MOVE · W ROTATE · SPACE DROP',
+    touchControls: 'TAP ROTATE · SWIPE MOVE / DROP',
     accent: '#b78cff',
+    orientation: 'portrait',
     load: () => import('@/games/tetris'),
   },
   {
@@ -53,7 +63,9 @@ export const GAMES: GameDef[] = [
     description:
       'The one-button classic. Tap to flap, dodge the pipes, and chase a high score. Speed picks up as you survive.',
     controls: 'SPACE / CLICK / TAP',
+    touchControls: 'TAP TO FLAP',
     accent: '#4ade80',
+    orientation: 'any',
     load: () => import('@/games/flappy'),
   },
   {
@@ -64,7 +76,9 @@ export const GAMES: GameDef[] = [
     description:
       'The brick-breaking classic. Angle your shots off the paddle, clear every brick, and survive all three balls. Levels get faster.',
     controls: 'MOUSE / ←→ MOVE · SPACE LAUNCH',
+    touchControls: 'DRAG PADDLE · TAP LAUNCH',
     accent: '#ff6b6b',
+    orientation: 'portrait',
     load: () => import('@/games/breakout'),
   },
   {
@@ -75,7 +89,9 @@ export const GAMES: GameDef[] = [
     description:
       'The shoot-em-up classic. Blast the marching alien grid before it reaches your ship — it moves faster as it thins out. Watch for the red UFO.',
     controls: '←→/AD OR DRAG · SPACE/Z FIRE',
+    touchControls: 'DRAG TO MOVE · HOLD TO FIRE',
     accent: '#4ade80',
+    orientation: 'portrait',
     load: () => import('@/games/invaders'),
   },
   {
@@ -86,7 +102,9 @@ export const GAMES: GameDef[] = [
     description:
       'The legendary shooter. Enemies dive in formation runs, bosses fire tractor beams — rescue your captured fighter for a double ship.',
     controls: '←→/AD OR DRAG · SPACE/Z FIRE',
+    touchControls: 'DRAG TO MOVE · HOLD TO FIRE',
     accent: '#5cc8ff',
+    orientation: 'portrait',
     load: () => import('@/games/galaga'),
   },
   {
@@ -97,7 +115,9 @@ export const GAMES: GameDef[] = [
     description:
       'The vector classic. Rotate, thrust, and blast rocks into smaller ones. Everything wraps around the screen — including you.',
     controls: '←→ ROTATE · ↑ THRUST · SPACE FIRE',
+    touchControls: 'ROTATE LEFT · THRUST + FIRE RIGHT',
     accent: '#9adcff',
+    orientation: 'landscape',
     load: () => import('@/games/asteroids'),
   },
   {
@@ -108,7 +128,9 @@ export const GAMES: GameDef[] = [
     description:
       'The segmented swarm classic. Shoot the chain — every hit splits it — and dodge the flea and spider bonus targets.',
     controls: '←→/AD OR DRAG · SPACE/Z FIRE',
+    touchControls: 'DRAG TO MOVE · HOLD TO FIRE',
     accent: '#4ade80',
+    orientation: 'portrait',
     load: () => import('@/games/centipede'),
   },
   {
@@ -119,7 +141,9 @@ export const GAMES: GameDef[] = [
     description:
       'The side-scrolling shooter. Blasts descend in waves — kill them before they land, because the ones that do come back angrier.',
     controls: '←→/AD OR DRAG · SPACE/Z FIRE · B BOMB',
+    touchControls: 'DRAG · HOLD TO FIRE · BOMB',
     accent: '#ffb454',
+    orientation: 'portrait',
     load: () => import('@/games/defender'),
   },
   {
@@ -130,7 +154,9 @@ export const GAMES: GameDef[] = [
     description:
       'The virus-fighting puzzler. Drop two-block capsules, match 4 of a kind in a row or column, and empty the bottle before it overflows.',
     controls: '←→/AD MOVE · ↑ ROTATE · SPACE DROP',
+    touchControls: 'TAP ROTATE · SWIPE MOVE / DROP',
     accent: '#ff6b6b',
+    orientation: 'portrait',
     load: () => import('@/games/drmario'),
   },
   {
@@ -141,7 +167,9 @@ export const GAMES: GameDef[] = [
     description:
       'High-speed circuit racing. Out-drive four AI rivals over three laps of a winding track — mind the grass, the corners, and the rubber-banding.',
     controls: '↑ GAS · ↓ BRAKE · ←→ STEER',
+    touchControls: 'STEER LEFT · PEDALS RIGHT',
     accent: '#4ade80',
+    orientation: 'landscape',
     load: () => import('@/games/racer'),
   },
   {
@@ -152,7 +180,9 @@ export const GAMES: GameDef[] = [
     description:
       'The classic Klondike card game. Stack alternating colors downward on the tableau, build all four foundations from Ace to King, and clear the deck.',
     controls: 'DRAG / CLICK · SPACE DRAW · Z UNDO',
+    touchControls: 'TAP OR DRAG CARDS',
     accent: '#5cc8ff',
+    orientation: 'any',
     load: () => import('@/games/solitaire'),
   },
   {
@@ -163,7 +193,9 @@ export const GAMES: GameDef[] = [
     description:
       'Bake cookies by hand, reinvest in a growing production line, and let your little bakery work while you are away.',
     controls: 'CLICK / TAP COOKIE · BUY BUILDINGS',
+    touchControls: 'TAP COOKIE · BUY UPGRADES',
     accent: '#f1b35f',
+    orientation: 'portrait',
     load: () => import('@/games/cookieclicker'),
   },
   {
@@ -174,8 +206,23 @@ export const GAMES: GameDef[] = [
     description:
       'Find the hidden five-letter word in six guesses. Use the color feedback to narrow the answer and keep your streak alive.',
     controls: 'TYPE WORD · ENTER SUBMIT · BACKSPACE DELETE',
+    touchControls: 'TAP THE KEYBOARD',
     accent: '#8fca7a',
+    orientation: 'portrait',
     load: () => import('@/games/wordle'),
+  },
+  {
+    id: 'spider',
+    index: '16',
+    title: 'SPIDER SOLITAIRE',
+    tagline: 'Eight runs to freedom',
+    description:
+      'Build eight same-suit sequences from King down to Ace across ten columns. Choose one, two, or four suits and clear the tableau.',
+    controls: 'DRAG / TAP TO MOVE · SPACE DEAL · Z UNDO',
+    touchControls: 'TAP OR DRAG RUNS',
+    accent: '#68cfb7',
+    orientation: 'landscape',
+    load: () => import('@/games/spider'),
   },
 ];
 

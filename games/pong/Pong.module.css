@@ -1,10 +1,20 @@
 /* ===== Pong game internals (blueprint theme) ===== */
 
 /* ===== Court ===== */
-.wrap {
-  flex: 0 1 auto;
+/* The stage fills the remaining height; the court is the largest 3:4 box that fits. */
+.stage {
+  flex: 1;
   min-height: 0;
-  width: min(100%, 45vh, 420px);
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  container-type: size;
+}
+
+.wrap {
+  flex: 0 0 auto;
+  width: min(100cqw, 75cqh, 520px);
   aspect-ratio: 3 / 4;
   position: relative;
   border: 1px solid var(--ink-dim);
@@ -73,8 +83,14 @@
   font-variant-numeric: tabular-nums;
 }
 
-.soundBtn {
+.hudButtons {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   margin-left: 10px;
+}
+
+.soundBtn {
   align-self: center;
   background: transparent;
   border: 1px solid var(--line);
@@ -88,9 +104,14 @@
   transition: color 0.15s, border-color 0.15s;
 }
 
-.soundBtn:hover {
+.soundBtn:hover:not(:disabled) {
   color: var(--ink);
   border-color: var(--ink-dim);
+}
+
+.soundBtn:disabled {
+  opacity: 0.4;
+  cursor: default;
 }
 
 /* ===== Overlay ===== */
@@ -182,16 +203,33 @@
 
 /* ===== Mobile ===== */
 @media (max-width: 640px) {
+  .hud {
+    margin-bottom: 0.4rem;
+  }
+
   .stat {
-    min-width: 64px;
-    padding: 0.35rem 0.7rem 0.4rem;
+    min-width: 0;
+    flex: 1 1 0;
+    padding: 0.3rem 0.4rem 0.35rem;
+  }
+
+  .stat span {
+    font-size: 0.5rem;
+    letter-spacing: 1px;
   }
 
   .stat strong {
-    font-size: 1rem;
+    font-size: 0.95rem;
   }
 
-  .hud {
-    margin-bottom: 0.6rem;
+  .hudButtons {
+    flex-basis: 100%;
+    justify-content: center;
+    margin: 0.35rem 0 0;
+  }
+
+  .soundBtn {
+    padding: 0.4rem 0.7rem;
+    font-size: 0.6rem;
   }
 }

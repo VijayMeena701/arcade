@@ -1,4 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { ARCADE_PAUSE_EVENT, PressButton, HoldButton, bindGridGestures } from '@/components/arcade/mobile';
+import pad from '@/components/arcade/TouchPad.module.css';
 import styles from './Tetris.module.css';
 
 type Status = 'ready' | 'playing' | 'paused' | 'over';
@@ -34,6 +36,9 @@ const DAS_DELAY = 0.17;  // s before auto-shift starts
 const DAS_RATE = 0.05;   // s between auto-shifts
 const LOCK_DELAY = 0.4;  // s a piece may rest before locking
 const MAX_LOCK_RESETS = 12;
+
+/** Board cell size for a canvas of W×H (shared by drawing and touch gestures). */
+const cellSize = (W: number, H: number) => Math.min(W / (COLS + 0.5), H / ROWS);
 
 interface Piece {
   t: string;
@@ -488,14 +493,19 @@ const Tetris = () => {
       if (document.hidden && statusRef.current === 'playing') togglePause();
     };
 
+    const onPauseRequest = () => {
+      if (statusRef.current === 'playing') togglePause();
+    };
+
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('keyup', onKeyUp);
     document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener(ARCADE_PAUSE_EVENT, onPauseRequest);
 
     // ---------- draw ----------
     const draw = () => {
       if (!ctx || !G.W || !G.H) return;
-      const cell = Math.min(G.W / (COLS + 2), G.H / ROWS);
+      const cell = cellSize(G.W, G.H);
       const boardW = cell * COLS;
       const boardH = cell * ROWS;
       const bx = (G.W - boardW) / 2;
@@ -631,6 +641,7 @@ const Tetris = () => {
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
       document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener(ARCADE_PAUSE_EVENT, onPauseRequest);
     };
   }, []);
 
@@ -657,7 +668,23 @@ const Tetris = () => {
     resize();
     const ro = new ResizeObserver(resize);
     ro.observe(wrap);
-    return () => ro.disconnect();
+    const unbind = bindGridGestures(wrap, {
+      cellPx: () => cellSize(g.current.W, g.current.H),
+      enabled: () => statusRef.current === 'playing',
+      onTap: () => apiRef.current.rotateCW?.(),
+      onStep: (dir) => {
+        const side = dir < 0 ? apiRef.current.left : apiRef.current.right;
+        side?.(true);
+        side?.(false);
+      },
+      onSoftDrop: (down) => apiRef.current.softDrop?.(down),
+      onHardDrop: () => apiRef.current.hardDrop?.(),
+      onSwipeUp: () => apiRef.current.hold?.(),
+    });
+    return () => {
+      ro.disconnect();
+      unbind();
+    };
   }, []);
 
   return (
@@ -667,6 +694,9 @@ const Tetris = () => {
         <div className={styles.stat}><span>Lines</span><strong>{lines}</strong></div>
         <div className={styles.stat}><span>Level</span><strong>{level}</strong></div>
         <div className={styles.stat}><span>Best</span><strong>{Math.max(best, score)}</strong></div>
+        <button className={styles.soundBtn} onClick={() => apiRef.current.pause?.()} disabled={status === 'ready' || status === 'over'}>
+          {status === 'paused' ? '[RESUME]' : '[PAUSE]'}
+        </button>
         <button className={styles.soundBtn} onClick={() => apiRef.current.mute?.()}>[SND:{muted ? 'OFF' : 'ON'}]</button>
       </div>
 
@@ -680,6 +710,7 @@ const Tetris = () => {
                   <div className={styles.overlayTitle}>TETRIS</div>
                   <div className={styles.overlaySub}>Stack. Clear. Survive.</div>
                   <div className={styles.overlayHint}>←→/AD move · ↑/W rotate · ↓/S soft drop · SPACE hard drop · C hold</div>
+                  <div className={styles.touchHint}>Tap to rotate · drag to move · flick down to drop · flick up to hold</div>
                   <button className={styles.actionBtn} onClick={() => apiRef.current.start?.()}>Start</button>
                 </>
               )}
@@ -687,7 +718,7 @@ const Tetris = () => {
                 <>
                   <div className={styles.overlayTitle}>Paused</div>
                   <button className={styles.actionBtn} onClick={() => apiRef.current.pause?.()}>Resume</button>
-                  <div className={styles.overlayHint}>Press P to resume</div>
+                  <div className={styles.overlayHint}>Press P or tap Resume</div>
                 </>
               )}
               {status === 'over' && (
@@ -708,14 +739,17 @@ const Tetris = () => {
         </aside>
       </div>
 
-      <div className={styles.controls}>
-        <button className={styles.ctrlBtn} onPointerDown={() => apiRef.current.left?.(true)} onPointerUp={() => apiRef.current.left?.(false)} onPointerLeave={() => apiRef.current.left?.(false)} aria-label="Move left">&#9664;</button>
-        <button className={styles.ctrlBtn} onPointerDown={() => apiRef.current.right?.(true)} onPointerUp={() => apiRef.current.right?.(false)} onPointerLeave={() => apiRef.current.right?.(false)} aria-label="Move right">&#9654;</button>
-        <button className={styles.ctrlBtn} onPointerDown={() => apiRef.current.rotateCCW?.()} aria-label="Rotate left">&#8634;</button>
-        <button className={styles.ctrlBtn} onPointerDown={() => apiRef.current.rotateCW?.()} aria-label="Rotate right">&#8635;</button>
-        <button className={styles.ctrlBtn} onPointerDown={() => apiRef.current.softDrop?.(true)} onPointerUp={() => apiRef.current.softDrop?.(false)} onPointerLeave={() => apiRef.current.softDrop?.(false)} aria-label="Soft drop">&#9660;</button>
-        <button className={styles.ctrlBtn} onPointerDown={() => apiRef.current.hardDrop?.()} aria-label="Hard drop">&#10515;</button>
-        <button className={styles.ctrlBtn} onPointerDown={() => apiRef.current.hold?.()} aria-label="Hold piece">HOLD</button>
+      <div className={`${pad.pad} ${styles.touchPad}`}>
+        <div className={pad.cluster}>
+          <HoldButton className={pad.btn} label="Move left" onHold={(d) => apiRef.current.left?.(d)}>&#9664;</HoldButton>
+          <HoldButton className={pad.btn} label="Move right" onHold={(d) => apiRef.current.right?.(d)}>&#9654;</HoldButton>
+          <HoldButton className={pad.btn} label="Soft drop" onHold={(d) => apiRef.current.softDrop?.(d)}>&#9660;</HoldButton>
+        </div>
+        <div className={pad.cluster}>
+          <PressButton className={`${pad.btn} ${pad.btnText}`} label="Hold piece" onPress={() => apiRef.current.hold?.()}>HOLD</PressButton>
+          <PressButton className={pad.btn} label="Rotate" onPress={() => apiRef.current.rotateCW?.()}>&#8635;</PressButton>
+          <PressButton className={pad.btn} label="Hard drop" onPress={() => apiRef.current.hardDrop?.()}>&#10515;</PressButton>
+        </div>
       </div>
     </>
   );

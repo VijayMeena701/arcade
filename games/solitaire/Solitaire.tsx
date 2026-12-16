@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { onArcadePause } from '@/components/arcade/mobile';
 import styles from './Solitaire.module.css';
 
 type Status = 'ready' | 'playing' | 'paused' | 'won';
@@ -536,6 +537,11 @@ const Solitaire = () => {
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [canAutoComplete, handleDraw, handleUndo, setSelectionState, startNewGame, toggleMute, togglePause]);
+
+  // Stop the clock when the tab is hidden or the shell asks the game to pause.
+  useEffect(() => onArcadePause(() => {
+    if (statusRef.current === 'playing') togglePause();
+  }), [togglePause]);
 
   const handleCardTap = useCallback((loc: PileLoc, cards: Card[]) => {
     if (statusRef.current !== 'playing' || autoCompletingRef.current) return;

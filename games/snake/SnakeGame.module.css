@@ -5,6 +5,7 @@
   flex: 1;
   min-height: 0;
   width: 100%;
+  touch-action: none;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -109,8 +110,14 @@
   100% { transform: scale(1); }
 }
 
-.soundBtn {
+.hudButtons {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   margin-left: 10px;
+}
+
+.soundBtn {
   align-self: center;
   background: transparent;
   border: 1px solid var(--line);
@@ -124,9 +131,14 @@
   transition: color 0.15s, border-color 0.15s;
 }
 
-.soundBtn:hover {
+.soundBtn:hover:not(:disabled) {
   color: var(--ink);
   border-color: var(--ink-dim);
+}
+
+.soundBtn:disabled {
+  opacity: 0.4;
+  cursor: default;
 }
 
 /* ===== Snake ===== */
@@ -289,32 +301,43 @@
   color: var(--bg);
 }
 
-/* ===== D-pad ===== */
+/* ===== D-pad (touch devices) ===== */
 .dpad {
   display: none;
-  grid-template-columns: repeat(3, 62px);
-  grid-template-rows: repeat(2, 62px);
-  gap: 8px;
-  margin-top: 1.1rem;
+  grid-template-columns: repeat(3, 64px);
+  grid-template-rows: repeat(2, 58px);
+  grid-template-areas:
+    ". up ."
+    "left down right";
+  gap: 6px;
+  margin-top: 0.6rem;
+  padding-bottom: 4px;
   position: relative;
   z-index: 1;
+  flex: 0 0 auto;
 }
 
+.dpadUp { grid-area: up; }
+.dpadLeft { grid-area: left; }
+.dpadDown { grid-area: down; }
+.dpadRight { grid-area: right; }
+
 .dpadBtn {
-  width: 62px;
-  height: 62px;
+  width: 100%;
+  height: 100%;
   font-family: var(--mono);
-  font-size: 1.3rem;
+  font-size: 1.15rem;
   color: var(--ink);
-  background: rgba(13, 26, 43, 0.7);
-  border: 1px solid var(--line);
-  border-radius: 3px;
+  background: rgba(13, 26, 43, 0.82);
+  border: 1px solid color-mix(in srgb, var(--ink) 30%, transparent);
+  border-radius: 12px;
   cursor: pointer;
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
+  -webkit-touch-callout: none;
   -webkit-tap-highlight-color: transparent;
-  transition: background 0.12s, color 0.12s;
+  transition: background 0.08s, color 0.08s;
 }
 
 .dpadBtn:active {
@@ -322,31 +345,53 @@
   color: var(--bg);
 }
 
-@media (pointer: coarse), (max-width: 640px) {
+@media (pointer: coarse) {
   .dpad {
     display: grid;
-    grid-template-columns: repeat(3, 58px);
-    grid-template-rows: repeat(2, 58px);
-    gap: 8px;
-    margin-top: 0.8rem;
   }
+}
 
-  .dpadBtn {
-    width: 58px;
-    height: 58px;
-    font-size: 1.2rem;
+@media (max-width: 640px) {
+  .hud {
+    margin-bottom: 0.4rem;
   }
 
   .stat {
-    min-width: 72px;
-    padding: 0.35rem 0.7rem 0.4rem;
+    min-width: 0;
+    flex: 1 1 0;
+    padding: 0.3rem 0.4rem 0.35rem;
+  }
+
+  .stat span {
+    font-size: 0.5rem;
+    letter-spacing: 1px;
   }
 
   .stat strong {
-    font-size: 1rem;
+    font-size: 0.92rem;
+  }
+
+  .hudButtons {
+    flex-basis: 100%;
+    justify-content: center;
+    margin: 0.35rem 0 0;
+  }
+
+  .soundBtn {
+    padding: 0.4rem 0.7rem;
+    font-size: 0.6rem;
   }
 
   .stage {
     padding: 2px;
+  }
+}
+
+/* Wide-but-short screens (tablet landscape, small laptops): D-pad beside the board. */
+@media (pointer: coarse) and (orientation: landscape) and (min-height: 521px) {
+  .dpad {
+    position: fixed;
+    right: max(16px, env(safe-area-inset-right, 0px));
+    bottom: 24px;
   }
 }

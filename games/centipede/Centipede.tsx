@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { ARCADE_PAUSE_EVENT, bindShipDrag } from '@/components/arcade/mobile';
 import styles from './Centipede.module.css';
 
 type Status = 'ready' | 'playing' | 'paused' | 'over';
@@ -692,6 +693,10 @@ const Centipede = () => {
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('keyup', onKeyUp);
     document.addEventListener('visibilitychange', onVisibility);
+    const onPauseRequest = () => {
+      if (statusRef.current === 'playing') togglePause();
+    };
+    window.addEventListener(ARCADE_PAUSE_EVENT, onPauseRequest);
 
     // ---------- game loop ----------
     let raf = 0;
@@ -710,6 +715,7 @@ const Centipede = () => {
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
       document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener(ARCADE_PAUSE_EVENT, onPauseRequest);
     };
   }, []);
 
@@ -769,40 +775,25 @@ const Centipede = () => {
       }
     };
 
-    const onPointerMove = (e: PointerEvent) => {
-      const rect = wrap.getBoundingClientRect();
-      apiRef.current.setPointer?.(e.clientX - rect.left);
-    };
-    const onPointerDown = (e: PointerEvent) => {
-      const rect = wrap.getBoundingClientRect();
-      apiRef.current.setPointer?.(e.clientX - rect.left);
-      if (statusRef.current === 'playing') apiRef.current.fire?.(true);
-      else if (statusRef.current === 'paused') apiRef.current.pause?.();
-      else apiRef.current.start?.();
-      void e;
-    };
-    const onPointerUp = () => apiRef.current.fire?.(false);
-
     resize();
     const ro = new ResizeObserver(resize);
     ro.observe(wrap);
-    wrap.addEventListener('pointermove', onPointerMove);
-    wrap.addEventListener('pointerdown', onPointerDown);
-    wrap.addEventListener('pointerup', onPointerUp);
-    wrap.addEventListener('pointercancel', onPointerUp);
+    const unbind = bindShipDrag(wrap, {
+      getShipX: () => g.current.shipX,
+      setPointer: (x) => apiRef.current.setPointer?.(x),
+      onDown: () => {
+        if (statusRef.current === 'playing') apiRef.current.fire?.(true);
+        else if (statusRef.current === 'paused') apiRef.current.pause?.();
+        else apiRef.current.start?.();
+      },
+      onUp: () => apiRef.current.fire?.(false),
+    });
     return () => {
       ro.disconnect();
-      wrap.removeEventListener('pointermove', onPointerMove);
-      wrap.removeEventListener('pointerdown', onPointerDown);
-      wrap.removeEventListener('pointerup', onPointerUp);
-      wrap.removeEventListener('pointercancel', onPointerUp);
+      unbind();
     };
   }, []);
 
-  const handleOverlayPointer = (e: React.PointerEvent) => {
-    if ((e.target as HTMLElement).closest('button')) return;
-    if (status === 'ready' || status === 'over') apiRef.current.start?.();
-  };
 
   return (
     <>
@@ -811,18 +802,24 @@ const Centipede = () => {
         <div className={styles.stat}><span>Hi-Score</span><strong>{Math.max(best, score)}</strong></div>
         <div className={styles.stat}><span>Lives</span><strong>{lives}</strong></div>
         <div className={styles.stat}><span>Wave</span><strong>{stage}</strong></div>
-        <button className={styles.soundBtn} onClick={() => apiRef.current.mute?.()}>[SND:{muted ? 'OFF' : 'ON'}]</button>
+        <div className={styles.hudButtons}>
+          <button className={styles.soundBtn} onClick={() => apiRef.current.pause?.()} disabled={status === 'ready' || status === 'over'}>
+            {status === 'paused' ? '[RESUME]' : '[PAUSE]'}
+          </button>
+          <button className={styles.soundBtn} onClick={() => apiRef.current.mute?.()}>[SND:{muted ? 'OFF' : 'ON'}]</button>
+        </div>
       </div>
 
       <div className={styles.wrap} ref={wrapRef}>
         <canvas ref={canvasRef} className={styles.canvas} />
         {status !== 'playing' && (
-          <div className={styles.overlay} onPointerDown={handleOverlayPointer}>
+          <div className={styles.overlay}>
             {status === 'ready' && (
               <>
                 <div className={styles.overlayTitle}>CENTIPEDE</div>
                 <div className={styles.overlaySub}>Hold the line against the swarm</div>
                 <div className={styles.overlayHint}>←→/AD or DRAG to move · SPACE/Z or HOLD to fire</div>
+                <div className={styles.touchHint}>Drag anywhere to steer · hold to keep firing</div>
                 <button className={styles.actionBtn} onClick={() => apiRef.current.start?.()}>Start</button>
               </>
             )}
@@ -845,23 +842,6 @@ const Centipede = () => {
         )}
       </div>
 
-      <div className={styles.controls}>
-        <button className={styles.ctrlBtn} aria-label="Move left"
-          onPointerDown={() => apiRef.current.key?.('left', true)}
-          onPointerUp={() => apiRef.current.key?.('left', false)}
-          onPointerLeave={() => apiRef.current.key?.('left', false)}
-          onPointerCancel={() => apiRef.current.key?.('left', false)}>&#9664;</button>
-        <button className={styles.ctrlBtn} aria-label="Move right"
-          onPointerDown={() => apiRef.current.key?.('right', true)}
-          onPointerUp={() => apiRef.current.key?.('right', false)}
-          onPointerLeave={() => apiRef.current.key?.('right', false)}
-          onPointerCancel={() => apiRef.current.key?.('right', false)}>&#9654;</button>
-        <button className={styles.ctrlBtn} aria-label="Fire"
-          onPointerDown={() => apiRef.current.fire?.(true)}
-          onPointerUp={() => apiRef.current.fire?.(false)}
-          onPointerLeave={() => apiRef.current.fire?.(false)}
-          onPointerCancel={() => apiRef.current.fire?.(false)}>FIRE</button>
-      </div>
     </>
   );
 };

@@ -1,4 +1,5 @@
 .hud {
+  width: 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -41,15 +42,29 @@
   transition: color 0.15s, border-color 0.15s;
 }
 
-.soundBtn:hover {
+.soundBtn:hover:not(:disabled) {
   color: var(--text);
   border-color: var(--accent);
+}
+
+.soundBtn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.hudButtons {
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .wrap {
   position: relative;
   flex: 1;
+  width: 100%;
   min-height: 300px;
+  touch-action: none;
+  -webkit-touch-callout: none;
   border: 1px solid var(--border);
   border-radius: 6px;
   overflow: hidden;
@@ -123,4 +138,61 @@
 
 .actionBtn:active {
   transform: translateY(1px);
+}
+
+.touchHint {
+  display: none;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
+  color: var(--text);
+  opacity: 0.85;
+  text-align: center;
+  max-width: 280px;
+  line-height: 1.7;
+}
+
+@media (pointer: coarse) {
+  .overlayHint {
+    display: none;
+  }
+
+  .touchHint {
+    display: block;
+  }
+}
+
+/* Phones: compact single-row HUD, playfield takes the rest */
+@media (max-width: 640px), (max-height: 520px) {
+  .hud {
+    gap: 4px 12px;
+    padding: 4px 2px 6px;
+  }
+
+  .stat {
+    gap: 5px;
+  }
+
+  .stat span {
+    font-size: 0.52rem;
+    letter-spacing: 0.12em;
+  }
+
+  .stat strong {
+    font-size: 0.88rem;
+  }
+
+  .soundBtn {
+    padding: 6px 8px;
+    font-size: 0.58rem;
+  }
+
+  .wrap {
+    min-height: 0;
+  }
+
+  .overlayTitle {
+    font-size: 1.45rem;
+    letter-spacing: 0.25em;
+  }
 }

@@ -1,4 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { ARCADE_PAUSE_EVENT, HoldButton } from '@/components/arcade/mobile';
+import pad from '@/components/arcade/TouchPad.module.css';
 import styles from './Asteroids.module.css';
 
 type Status = 'ready' | 'playing' | 'paused' | 'over';
@@ -588,9 +590,16 @@ const Asteroids = () => {
       if (document.hidden && statusRef.current === 'playing') togglePause();
     };
 
+    const onPauseRequest = () => {
+      G.keys.left = G.keys.right = G.keys.thrust = false;
+      firingRef.current = false;
+      if (statusRef.current === 'playing') togglePause();
+    };
+
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('keyup', onKeyUp);
     document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener(ARCADE_PAUSE_EVENT, onPauseRequest);
 
     // ---------- game loop ----------
     let raf = 0;
@@ -609,6 +618,7 @@ const Asteroids = () => {
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
       document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener(ARCADE_PAUSE_EVENT, onPauseRequest);
     };
   }, []);
 
@@ -673,6 +683,7 @@ const Asteroids = () => {
   const handleOverlayPointer = (e: React.PointerEvent) => {
     if ((e.target as HTMLElement).closest('button')) return;
     if (status === 'ready' || status === 'over') apiRef.current.start?.();
+    else if (status === 'paused') apiRef.current.pause?.();
   };
 
   return (
@@ -682,11 +693,28 @@ const Asteroids = () => {
         <div className={styles.stat}><span>Hi-Score</span><strong>{Math.max(best, score)}</strong></div>
         <div className={styles.stat}><span>Lives</span><strong>{lives}</strong></div>
         <div className={styles.stat}><span>Wave</span><strong>{stage}</strong></div>
-        <button className={styles.soundBtn} onClick={() => apiRef.current.mute?.()}>[SND:{muted ? 'OFF' : 'ON'}]</button>
+        <div className={styles.hudButtons}>
+          <button className={styles.soundBtn} onClick={() => apiRef.current.pause?.()} disabled={status !== 'playing' && status !== 'paused'}>
+            {status === 'paused' ? '[RESUME]' : '[PAUSE]'}
+          </button>
+          <button className={styles.soundBtn} onClick={() => apiRef.current.mute?.()}>[SND:{muted ? 'OFF' : 'ON'}]</button>
+        </div>
       </div>
 
       <div className={styles.wrap} ref={wrapRef}>
         <canvas ref={canvasRef} className={styles.canvas} />
+        {status === 'playing' && (
+          <div className={pad.overlayPad}>
+            <div className={pad.cluster}>
+              <HoldButton className={pad.btn} label="Rotate left" onHold={(d) => apiRef.current.key?.('left', d)}>&#10226;</HoldButton>
+              <HoldButton className={pad.btn} label="Rotate right" onHold={(d) => apiRef.current.key?.('right', d)}>&#10227;</HoldButton>
+            </div>
+            <div className={pad.cluster}>
+              <HoldButton className={pad.btn} label="Thrust" onHold={(d) => apiRef.current.key?.('thrust', d)}>&#9650;</HoldButton>
+              <HoldButton className={`${pad.btn} ${pad.btnWide} ${pad.btnText}`} label="Fire" onHold={(d) => apiRef.current.fire?.(d)}>FIRE</HoldButton>
+            </div>
+          </div>
+        )}
         {status !== 'playing' && (
           <div className={styles.overlay} onPointerDown={handleOverlayPointer}>
             {status === 'ready' && (
@@ -694,6 +722,7 @@ const Asteroids = () => {
                 <div className={styles.overlayTitle}>ASTEROIDS</div>
                 <div className={styles.overlaySub}>Blasters armed. The belt is live.</div>
                 <div className={styles.overlayHint}>←→ ROTATE · ↑ THRUST · SPACE FIRE · screen wraps</div>
+                <div className={styles.touchHint}>Left thumb rotates · right thumb thrusts and fires</div>
                 <button className={styles.actionBtn} onClick={() => apiRef.current.start?.()}>Start</button>
               </>
             )}
@@ -716,40 +745,6 @@ const Asteroids = () => {
         )}
       </div>
 
-      <div className={styles.controls}>
-        <button
-          className={styles.ctrlBtn}
-          aria-label="Rotate left"
-          onPointerDown={() => apiRef.current.key?.('left', true)}
-          onPointerUp={() => apiRef.current.key?.('left', false)}
-          onPointerLeave={() => apiRef.current.key?.('left', false)}
-          onPointerCancel={() => apiRef.current.key?.('left', false)}
-        >&#10226;</button>
-        <button
-          className={styles.ctrlBtn}
-          aria-label="Rotate right"
-          onPointerDown={() => apiRef.current.key?.('right', true)}
-          onPointerUp={() => apiRef.current.key?.('right', false)}
-          onPointerLeave={() => apiRef.current.key?.('right', false)}
-          onPointerCancel={() => apiRef.current.key?.('right', false)}
-        >&#10227;</button>
-        <button
-          className={styles.ctrlBtn}
-          aria-label="Thrust"
-          onPointerDown={() => apiRef.current.key?.('thrust', true)}
-          onPointerUp={() => apiRef.current.key?.('thrust', false)}
-          onPointerLeave={() => apiRef.current.key?.('thrust', false)}
-          onPointerCancel={() => apiRef.current.key?.('thrust', false)}
-        >&#9650;</button>
-        <button
-          className={styles.ctrlBtn}
-          aria-label="Fire"
-          onPointerDown={() => apiRef.current.fire?.(true)}
-          onPointerUp={() => apiRef.current.fire?.(false)}
-          onPointerLeave={() => apiRef.current.fire?.(false)}
-          onPointerCancel={() => apiRef.current.fire?.(false)}
-        >FIRE</button>
-      </div>
     </>
   );
 };

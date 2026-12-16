@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { ARCADE_PAUSE_EVENT } from '@/components/arcade/mobile';
 import styles from './Flappy.module.css';
 
 type Status = 'ready' | 'playing' | 'paused' | 'over';
@@ -370,10 +371,18 @@ const Flappy = () => {
       if (document.hidden && statusRef.current === 'playing') togglePause();
     };
 
-    const onPointer = () => onFlapInput();
+    const onPauseRequest = () => {
+      if (statusRef.current === 'playing') togglePause();
+    };
+
+    const onPointer = (e: PointerEvent) => {
+      e.preventDefault();
+      onFlapInput();
+    };
 
     window.addEventListener('keydown', onKeyDown);
     document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener(ARCADE_PAUSE_EVENT, onPauseRequest);
     const canvasEl = canvasRef.current;
     canvasEl?.addEventListener('pointerdown', onPointer);
 
@@ -393,6 +402,7 @@ const Flappy = () => {
       cancelAnimationFrame(raf);
       window.removeEventListener('keydown', onKeyDown);
       document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener(ARCADE_PAUSE_EVENT, onPauseRequest);
       canvasEl?.removeEventListener('pointerdown', onPointer);
     };
   }, []);
@@ -441,7 +451,8 @@ const Flappy = () => {
   const handleOverlayPointer = (e: React.PointerEvent) => {
     // Let buttons handle their own clicks without also triggering flap/start
     if ((e.target as HTMLElement).closest('button')) return;
-    apiRef.current.flapInput?.();
+    if (status === 'paused') apiRef.current.pause?.();
+    else apiRef.current.flapInput?.();
   };
 
   return (
@@ -449,6 +460,9 @@ const Flappy = () => {
       <div className={styles.hud}>
         <div className={styles.stat}><span>Score</span><strong>{score}</strong></div>
         <div className={styles.stat}><span>Best</span><strong>{Math.max(best, score)}</strong></div>
+        <button className={styles.soundBtn} onClick={() => apiRef.current.pause?.()} disabled={status === 'ready' || status === 'over'}>
+          {status === 'paused' ? '[RESUME]' : '[PAUSE]'}
+        </button>
         <button className={styles.soundBtn} onClick={() => apiRef.current.mute?.()}>[SND:{muted ? 'OFF' : 'ON'}]</button>
       </div>
 
@@ -468,7 +482,7 @@ const Flappy = () => {
               <>
                 <div className={styles.overlayTitle}>Paused</div>
                 <button className={styles.actionBtn} onClick={() => apiRef.current.pause?.()}>Resume</button>
-                <div className={styles.overlayHint}>Press P to resume</div>
+                <div className={styles.overlayHint}>Press P or tap to resume</div>
               </>
             )}
             {status === 'over' && (
