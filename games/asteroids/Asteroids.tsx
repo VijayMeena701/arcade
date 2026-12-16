@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ARCADE_PAUSE_EVENT, HoldButton } from '@/components/arcade/mobile';
+import { ARCADE_PAUSE_EVENT, bindSplitControls } from '@/components/arcade/mobile';
 import pad from '@/components/arcade/TouchPad.module.css';
 import styles from './Asteroids.module.css';
 
@@ -677,7 +677,22 @@ const Asteroids = () => {
     resize();
     const ro = new ResizeObserver(resize);
     ro.observe(wrap);
-    return () => ro.disconnect();
+    const unbind = bindSplitControls(wrap, {
+      enabled: () => statusRef.current === 'playing',
+      rightSlide: 'up',
+      onSteer: (dir) => {
+        apiRef.current.key?.('left', dir === -1);
+        apiRef.current.key?.('right', dir === 1);
+      },
+      onRight: (mode) => {
+        apiRef.current.fire?.(mode !== 'none');
+        apiRef.current.key?.('thrust', mode === 'secondary');
+      },
+    });
+    return () => {
+      ro.disconnect();
+      unbind();
+    };
   }, []);
 
   const handleOverlayPointer = (e: React.PointerEvent) => {
@@ -704,15 +719,9 @@ const Asteroids = () => {
       <div className={styles.wrap} ref={wrapRef}>
         <canvas ref={canvasRef} className={styles.canvas} />
         {status === 'playing' && (
-          <div className={pad.overlayPad}>
-            <div className={pad.cluster}>
-              <HoldButton className={pad.btn} label="Rotate left" onHold={(d) => apiRef.current.key?.('left', d)}>&#10226;</HoldButton>
-              <HoldButton className={pad.btn} label="Rotate right" onHold={(d) => apiRef.current.key?.('right', d)}>&#10227;</HoldButton>
-            </div>
-            <div className={pad.cluster}>
-              <HoldButton className={pad.btn} label="Thrust" onHold={(d) => apiRef.current.key?.('thrust', d)}>&#9650;</HoldButton>
-              <HoldButton className={`${pad.btn} ${pad.btnWide} ${pad.btnText}`} label="Fire" onHold={(d) => apiRef.current.fire?.(d)}>FIRE</HoldButton>
-            </div>
+          <div className={pad.splitZones} aria-hidden="true">
+            <span className={pad.zoneHint}>&#10226; SLIDE ROTATE &#10227;</span>
+            <span className={pad.zoneHint}>HOLD FIRE · &#9650; THRUST</span>
           </div>
         )}
         {status !== 'playing' && (
@@ -722,7 +731,7 @@ const Asteroids = () => {
                 <div className={styles.overlayTitle}>ASTEROIDS</div>
                 <div className={styles.overlaySub}>Blasters armed. The belt is live.</div>
                 <div className={styles.overlayHint}>←→ ROTATE · ↑ THRUST · SPACE FIRE · screen wraps</div>
-                <div className={styles.touchHint}>Left thumb rotates · right thumb thrusts and fires</div>
+                <div className={styles.touchHint}>Slide left half to rotate · hold right half to FIRE, slide up to THRUST</div>
                 <button className={styles.actionBtn} onClick={() => apiRef.current.start?.()}>Start</button>
               </>
             )}

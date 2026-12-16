@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ARCADE_PAUSE_EVENT, PressButton, HoldButton, bindGridGestures } from '@/components/arcade/mobile';
-import pad from '@/components/arcade/TouchPad.module.css';
+import { ARCADE_PAUSE_EVENT, bindGridGestures } from '@/components/arcade/mobile';
 import styles from './Tetris.module.css';
 
 type Status = 'ready' | 'playing' | 'paused' | 'over';
@@ -687,6 +686,12 @@ const Tetris = () => {
     };
   }, []);
 
+  const handleOverlayPointer = (e: React.PointerEvent) => {
+    if ((e.target as HTMLElement).closest('button')) return;
+    if (status === 'ready' || status === 'over') apiRef.current.start?.();
+    else if (status === 'paused') apiRef.current.pause?.();
+  };
+
   return (
     <>
       <div className={styles.hud}>
@@ -704,7 +709,7 @@ const Tetris = () => {
         <div className={styles.wrap} ref={wrapRef}>
           <canvas ref={canvasRef} className={styles.canvas} />
           {status !== 'playing' && (
-            <div className={styles.overlay}>
+            <div className={styles.overlay} onPointerDown={handleOverlayPointer}>
               {status === 'ready' && (
                 <>
                   <div className={styles.overlayTitle}>TETRIS</div>
@@ -737,19 +742,6 @@ const Tetris = () => {
           <Preview type={hold} label="HOLD" />
           <Preview type={next[0] ?? null} label="NEXT" />
         </aside>
-      </div>
-
-      <div className={`${pad.pad} ${styles.touchPad}`}>
-        <div className={pad.cluster}>
-          <HoldButton className={pad.btn} label="Move left" onHold={(d) => apiRef.current.left?.(d)}>&#9664;</HoldButton>
-          <HoldButton className={pad.btn} label="Move right" onHold={(d) => apiRef.current.right?.(d)}>&#9654;</HoldButton>
-          <HoldButton className={pad.btn} label="Soft drop" onHold={(d) => apiRef.current.softDrop?.(d)}>&#9660;</HoldButton>
-        </div>
-        <div className={pad.cluster}>
-          <PressButton className={`${pad.btn} ${pad.btnText}`} label="Hold piece" onPress={() => apiRef.current.hold?.()}>HOLD</PressButton>
-          <PressButton className={pad.btn} label="Rotate" onPress={() => apiRef.current.rotateCW?.()}>&#8635;</PressButton>
-          <PressButton className={pad.btn} label="Hard drop" onPress={() => apiRef.current.hardDrop?.()}>&#10515;</PressButton>
-        </div>
       </div>
     </>
   );

@@ -134,6 +134,8 @@ type ShipDragOptions = {
   onDown: () => void;
   /** Release (stop firing). */
   onUp: () => void;
+  /** Optional second-finger tap while dragging (e.g. smart bomb). */
+  onSecondTap?: () => void;
   /** Finger-to-ship ratio for touch drags. */
   sensitivity?: number;
 };
@@ -150,7 +152,11 @@ export const bindShipDrag = (el: HTMLElement, opts: ShipDragOptions) => {
   const localX = (e: PointerEvent) => e.clientX - el.getBoundingClientRect().left;
 
   const onDown = (e: PointerEvent) => {
-    if (isControl(e.target) || active) return;
+    if (isControl(e.target)) return;
+    if (active) {
+      if (e.pointerId !== active.id) opts.onSecondTap?.();
+      return;
+    }
     const touch = e.pointerType !== 'mouse';
     if (!touch) opts.setPointer(localX(e));
     opts.onDown();
@@ -298,3 +304,137 @@ export const bindGridGestures = (el: HTMLElement, opts: GridGestureOptions) => {
     el.removeEventListener('contextmenu', onContext);
   };
 };
+
+type SplitControlsOptions = {
+  /** Returns false when touches should pass through to overlays/buttons. */
+  enabled: () => boolean;
+  /** Direction along which the right-half slide triggers the secondary action. */
+  rightSlide: 'up' | 'down';
+  /** Left-half horizontal slide output: -1 left, 0 neutral, 1 right. */
+  onSteer: (dir: -1 | 0 | 1) => void;
+  /** Right-half hold output: 'primary' on touch, 'secondary' when slid, 'none' on release. */
+  onRight: (mode: 'none' | 'primary' | 'secondary') => void;
+};
+
+/**
+ * Eyes-free split-screen landscape controls:
+ * - Left half: self-centering horizontal thumb slider from wherever your thumb lands.
+ * - Right half: touch and hold anywhere for primary action (GAS / FIRE), slide vertically for secondary (BRK / THRUST).
+ */
+export const bindSplitControls = (el: HTMLElement, opts: SplitControlsOptions) => {
+  const RADIUS = 26;
+  const DEADZONE = 8;
+  const SLIDE_PX = 20;
+
+  let leftTouch: { id: number; anchorX: number } | null = null;
+  let rightTouch: { id: number; anchorY: number } | null = null;
+  let steer: -1 | 0 | 1 = 0;
+  let rightMode: 'none' | 'primary' | 'secondary' = 'none';
+
+  const setSteer = (next: -1 | 0 | 1) => {
+    if (next === steer) return;
+    steer = next;
+    opts.onSteer(next);
+  };
+
+  const setRight = (next: 'none' | 'primary' | 'secondary') => {
+    if (next === rightMode) return;
+    rightMode = next;
+    opts.onRight(next);
+  };
+
+  const releaseAll = () => {
+    leftTouch = null;
+    rightTouch = null;
+    setSteer(0);
+    setRight('none');
+  };
+
+  const onDown = (e: PointerEvent) => {
+    if (e.pointerType === 'mouse' || isControl(e.target) || !opts.enabled()) return;
+    e.preventDefault();
+    const rect = el.getBoundingClientRect();
+    const isLeft = e.clientX - rect.left < rect.width * 0.5;
+    if (isLeft && !leftTouch) {
+      leftTouch = { id: e.pointerId, anchorX: e.clientX };
+    } else if (!isLeft && !rightTouch) {
+      rightTouch = { id: e.pointerId, anchorY: e.clientY };
+      setRight('primary');
+    } else {
+      return;
+    }
+    try {
+      el.setPointerCapture(e.pointerId);
+    } catch {
+      // Synthetic pointers cannot be captured.
+    }
+  };
+
+  const onMove = (e: PointerEvent) => {
+    if (!opts.enabled()) {
+      releaseAll();
+      return;
+    }
+    if (leftTouch && e.pointerId === leftTouch.id) {
+      let dx = e.clientX - leftTouch.anchorX;
+      if (dx > RADIUS) {
+        leftTouch.anchorX = e.clientX - RADIUS;
+        dx = RADIUS;
+      } else if (dx < -RADIUS) {
+        leftTouch.anchorX = e.clientX + RADIUS;
+        dx = -RADIUS;
+      }
+      setSteer(dx <= -DEADZONE ? -1 : dx >= DEADZONE ? 1 : 0);
+    } else if (rightTouch && e.pointerId === rightTouch.id) {
+      let dy = e.clientY - rightTouch.anchorY;
+      if (opts.rightSlide === 'down') {
+        if (dy < -16) {
+          rightTouch.anchorY = e.clientY + 16;
+          dy = -16;
+        } else if (dy > 36) {
+          rightTouch.anchorY = e.clientY - 36;
+          dy = 36;
+        }
+        setRight(dy >= SLIDE_PX ? 'secondary' : 'primary');
+      } else {
+        if (dy > 16) {
+          rightTouch.anchorY = e.clientY - 16;
+          dy = 16;
+        } else if (dy < -36) {
+          rightTouch.anchorY = e.clientY + 36;
+          dy = -36;
+        }
+        setRight(dy <= -SLIDE_PX ? 'secondary' : 'primary');
+      }
+    }
+  };
+
+  const onUp = (e: PointerEvent) => {
+    if (leftTouch && e.pointerId === leftTouch.id) {
+      leftTouch = null;
+      setSteer(0);
+    } else if (rightTouch && e.pointerId === rightTouch.id) {
+      rightTouch = null;
+      setRight('none');
+    }
+  };
+
+  const onContext = (e: Event) => e.preventDefault();
+
+  el.addEventListener('pointerdown', onDown);
+  el.addEventListener('pointermove', onMove);
+  el.addEventListener('pointerup', onUp);
+  el.addEventListener('pointercancel', onUp);
+  el.addEventListener('contextmenu', onContext);
+  window.addEventListener(ARCADE_PAUSE_EVENT, releaseAll);
+  return () => {
+    releaseAll();
+    el.removeEventListener('pointerdown', onDown);
+    el.removeEventListener('pointermove', onMove);
+    el.removeEventListener('pointerup', onUp);
+    el.removeEventListener('pointercancel', onUp);
+    el.removeEventListener('contextmenu', onContext);
+    window.removeEventListener(ARCADE_PAUSE_EVENT, releaseAll);
+  };
+};
+

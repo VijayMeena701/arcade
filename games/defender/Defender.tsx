@@ -794,6 +794,9 @@ const Defender = () => {
         else apiRef.current.start?.();
       },
       onUp: () => apiRef.current.fire?.(false),
+      onSecondTap: () => {
+        if (statusRef.current === 'playing') apiRef.current.bomb?.();
+      },
     });
     return () => {
       ro.disconnect();
@@ -836,7 +839,7 @@ const Defender = () => {
                 <div className={styles.overlayTitle}>DEFENDER</div>
                 <div className={styles.overlaySub}>Earth is under attack — hold the line</div>
                 <div className={styles.overlayHint}>←→/AD or DRAG to move · SPACE/Z FIRE · B SMART BOMB</div>
-                <div className={styles.touchHint}>Drag anywhere to steer · hold to keep firing · BOMB clears the sky</div>
+                <div className={styles.touchHint}>Drag anywhere to steer · hold to fire · 2nd finger tap or BOMB clears sky</div>
                 <button className={styles.actionBtn} onClick={() => apiRef.current.start?.()}>Start</button>
               </>
             )}

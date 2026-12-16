@@ -345,7 +345,7 @@ const SnakeGame = () => {
     // Swipes are read live on the whole stage: a direction fires as soon as the
     // finger travels far enough, and the origin resets so turns can be chained
     // without lifting the finger.
-    const SWIPE_PX = 22;
+    const SWIPE_PX = 14;
 
     const onStagePointerDown = (e: React.PointerEvent) => {
         if (e.pointerType === 'mouse' || (e.target as HTMLElement).closest('button')) return;
@@ -375,14 +375,8 @@ const SnakeGame = () => {
         else if (statusRef.current !== 'playing') startGame();
     };
 
-    const pressDirection = (d: Direction) => {
-        if (statusRef.current === 'ready' || statusRef.current === 'gameover') startGame();
-        else if (statusRef.current === 'paused') togglePause();
-        queueDirection(d);
-    };
-
     // ---------- board sizing ----------
-    // Measure the actual space left for the board (after header, HUD, D-pad)
+    // Measure the actual space left for the board (after header and HUD)
     // instead of guessing from the viewport — this is what makes it mobile-safe.
     const computeSize = () => {
         const el = stageRef.current;
@@ -531,6 +525,7 @@ const SnakeGame = () => {
                                 <div className={styles.overlayTitle}>Snake</div>
                                 <div className={styles.overlaySub}>Eat the apples. Don&apos;t hit the walls or yourself.</div>
                                 <div className={styles.overlayHint}>Press Space or tap to start</div>
+                                <div className={styles.touchHint}>Swipe anywhere to steer · tap to start</div>
                                 <button className={styles.actionBtn} onClick={startGame}>Start</button>
                             </>
                         )}
@@ -553,13 +548,6 @@ const SnakeGame = () => {
                     </div>
                 )}
             </div>
-            </div>
-
-            <div className={styles.dpad}>
-                <button className={`${styles.dpadBtn} ${styles.dpadUp}`} onPointerDown={(e) => { e.preventDefault(); pressDirection('UP'); }} aria-label="Move up">&#9650;</button>
-                <button className={`${styles.dpadBtn} ${styles.dpadLeft}`} onPointerDown={(e) => { e.preventDefault(); pressDirection('LEFT'); }} aria-label="Move left">&#9664;</button>
-                <button className={`${styles.dpadBtn} ${styles.dpadDown}`} onPointerDown={(e) => { e.preventDefault(); pressDirection('DOWN'); }} aria-label="Move down">&#9660;</button>
-                <button className={`${styles.dpadBtn} ${styles.dpadRight}`} onPointerDown={(e) => { e.preventDefault(); pressDirection('RIGHT'); }} aria-label="Move right">&#9654;</button>
             </div>
         </>
     );

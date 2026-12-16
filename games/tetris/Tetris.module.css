@@ -172,10 +172,6 @@
   max-width: 260px;
 }
 
-.touchPad {
-  max-width: 440px;
-}
-
 @media (pointer: coarse) {
   .overlayHint {
     display: none;
@@ -217,16 +213,5 @@
   .previewBox {
     min-width: 52px;
     min-height: 36px;
-  }
-}
-
-@media (max-width: 400px) {
-  .touchPad > div {
-    gap: 6px;
-  }
-
-  .touchPad button {
-    width: 52px;
-    height: 56px;
   }
 }

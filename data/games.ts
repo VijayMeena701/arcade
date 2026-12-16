@@ -24,7 +24,7 @@ export const GAMES: GameDef[] = [
     description:
       "The classic arcade snake. Eat targets, grow longer, and don't hit the walls — or yourself. Golden bonuses are worth extra.",
     controls: 'ARROWS / WASD / SWIPE',
-    touchControls: 'SWIPE OR D-PAD',
+    touchControls: 'SWIPE ANYWHERE',
     accent: '#5cc8ff',
     orientation: 'portrait',
     load: () => import('@/games/snake'),
@@ -50,7 +50,7 @@ export const GAMES: GameDef[] = [
     description:
       'The falling-block legend. Rotate, slide, and clear lines before the stack reaches the top. Hold your best piece for later.',
     controls: '←→/AD MOVE · W ROTATE · SPACE DROP',
-    touchControls: 'TAP ROTATE · SWIPE MOVE / DROP',
+    touchControls: 'TAP ROTATE · DRAG MOVE · FLICK DROP',
     accent: '#b78cff',
     orientation: 'portrait',
     load: () => import('@/games/tetris'),
@@ -115,7 +115,7 @@ export const GAMES: GameDef[] = [
     description:
       'The vector classic. Rotate, thrust, and blast rocks into smaller ones. Everything wraps around the screen — including you.',
     controls: '←→ ROTATE · ↑ THRUST · SPACE FIRE',
-    touchControls: 'ROTATE LEFT · THRUST + FIRE RIGHT',
+    touchControls: 'SLIDE LEFT ROTATE · RIGHT FIRE / ↑ THRUST',
     accent: '#9adcff',
     orientation: 'landscape',
     load: () => import('@/games/asteroids'),
@@ -154,7 +154,7 @@ export const GAMES: GameDef[] = [
     description:
       'The virus-fighting puzzler. Drop two-block capsules, match 4 of a kind in a row or column, and empty the bottle before it overflows.',
     controls: '←→/AD MOVE · ↑ ROTATE · SPACE DROP',
-    touchControls: 'TAP ROTATE · SWIPE MOVE / DROP',
+    touchControls: 'TAP ROTATE · DRAG MOVE · FLICK DROP',
     accent: '#ff6b6b',
     orientation: 'portrait',
     load: () => import('@/games/drmario'),
@@ -167,7 +167,7 @@ export const GAMES: GameDef[] = [
     description:
       'High-speed circuit racing. Out-drive four AI rivals over three laps of a winding track — mind the grass, the corners, and the rubber-banding.',
     controls: '↑ GAS · ↓ BRAKE · ←→ STEER',
-    touchControls: 'STEER LEFT · PEDALS RIGHT',
+    touchControls: 'SLIDE LEFT STEER · HOLD RIGHT GAS / ↓ BRK',
     accent: '#4ade80',
     orientation: 'landscape',
     load: () => import('@/games/racer'),

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ARCADE_PAUSE_EVENT, HoldButton } from '@/components/arcade/mobile';
+import { ARCADE_PAUSE_EVENT, bindSplitControls } from '@/components/arcade/mobile';
 import pad from '@/components/arcade/TouchPad.module.css';
 import styles from './Racer.module.css';
 
@@ -922,7 +922,22 @@ const Racer = () => {
     resize();
     const ro = new ResizeObserver(resize);
     ro.observe(wrap);
-    return () => ro.disconnect();
+    const unbind = bindSplitControls(wrap, {
+      enabled: () => statusRef.current === 'playing',
+      rightSlide: 'down',
+      onSteer: (dir) => {
+        apiRef.current.key?.('left', dir === -1);
+        apiRef.current.key?.('right', dir === 1);
+      },
+      onRight: (mode) => {
+        apiRef.current.key?.('up', mode === 'primary');
+        apiRef.current.key?.('down', mode === 'secondary');
+      },
+    });
+    return () => {
+      ro.disconnect();
+      unbind();
+    };
   }, []);
 
   const fmtTime = (ms: number) => {
@@ -962,15 +977,9 @@ const Racer = () => {
       <div className={styles.wrap} ref={wrapRef}>
         <canvas ref={canvasRef} className={styles.canvas} />
         {status === 'playing' && (
-          <div className={pad.overlayPad}>
-            <div className={pad.cluster}>
-              <HoldButton className={pad.btn} label="Steer left" onHold={(d) => apiRef.current.key?.('left', d)}>&#9664;</HoldButton>
-              <HoldButton className={pad.btn} label="Steer right" onHold={(d) => apiRef.current.key?.('right', d)}>&#9654;</HoldButton>
-            </div>
-            <div className={pad.cluster}>
-              <HoldButton className={`${pad.btn} ${pad.btnText}`} label="Brake" onHold={(d) => apiRef.current.key?.('down', d)}>BRK</HoldButton>
-              <HoldButton className={`${pad.btn} ${pad.btnWide} ${pad.btnText}`} label="Gas" onHold={(d) => apiRef.current.key?.('up', d)}>GAS</HoldButton>
-            </div>
+          <div className={pad.splitZones} aria-hidden="true">
+            <span className={pad.zoneHint}>&#9664; SLIDE STEER &#9654;</span>
+            <span className={pad.zoneHint}>HOLD GAS · &#9660; BRK</span>
           </div>
         )}
         {status !== 'playing' && (
@@ -980,7 +989,7 @@ const Racer = () => {
                 <div className={styles.overlayTitle}>TOP RACER</div>
                 <div className={styles.overlaySub}>3 tracks · 3 laps each · {AI_COUNT} rivals</div>
                 <div className={styles.overlayHint}>↑ GAS · ↓ BRAKE · ←→ STEER · corner wide or go slow</div>
-                <div className={styles.touchHint}>Left thumb steers · right thumb holds GAS / BRK</div>
+                <div className={styles.touchHint}>Slide left half to steer · hold right half for GAS, slide down to BRK</div>
                 <button className={styles.actionBtn} onClick={() => apiRef.current.start?.()}>Start</button>
               </>
             )}

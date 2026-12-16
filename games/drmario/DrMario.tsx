@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ARCADE_PAUSE_EVENT, HoldButton, PressButton, bindGridGestures } from '@/components/arcade/mobile';
-import pad from '@/components/arcade/TouchPad.module.css';
+import { ARCADE_PAUSE_EVENT, bindGridGestures } from '@/components/arcade/mobile';
 import styles from './DrMario.module.css';
 
 type Status = 'ready' | 'playing' | 'paused' | 'over';
@@ -776,18 +775,6 @@ const DrMario = () => {
             )}
           </div>
         )}
-      </div>
-
-      <div className={pad.pad}>
-        <div className={pad.cluster}>
-          <HoldButton className={pad.btn} label="Move left" onHold={(d) => apiRef.current.left?.(d)}>&#9664;</HoldButton>
-          <HoldButton className={pad.btn} label="Move right" onHold={(d) => apiRef.current.right?.(d)}>&#9654;</HoldButton>
-        </div>
-        <div className={pad.cluster}>
-          <HoldButton className={pad.btn} label="Soft drop" onHold={(d) => apiRef.current.softDrop?.(d)}>&#9660;</HoldButton>
-          <PressButton className={pad.btn} label="Rotate" onPress={() => apiRef.current.rotate?.()}>&#8635;</PressButton>
-          <PressButton className={pad.btn} label="Hard drop" onPress={() => apiRef.current.hardDrop?.()}>&#10515;</PressButton>
-        </div>
       </div>
     </>
   );
