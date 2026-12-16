@@ -224,6 +224,19 @@ export const GAMES: GameDef[] = [
     orientation: 'landscape',
     load: () => import('@/games/spider'),
   },
+  {
+    id: 'pvz',
+    index: '17',
+    title: 'PLANTS VS ZOMBIES',
+    tagline: 'Defend the lawn',
+    description:
+      'Harvest sunlight, plant peashooters and wall-nuts across five lanes, and hold back waves of zombies before they reach your house.',
+    controls: '1-6 / CLICK PLANT · X SHOVEL · F 2X SPEED',
+    touchControls: 'TAP SEED · TAP LAWN · TAP SUNS',
+    accent: '#7ee068',
+    orientation: 'landscape',
+    load: () => import('@/games/pvz'),
+  },
 ];
 
 export const COMING_SOON: { index: string; title: string }[] = [];

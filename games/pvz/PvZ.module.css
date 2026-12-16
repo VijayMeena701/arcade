@@ -1,0 +1,462 @@
+.game {
+  width: 100%;
+  max-width: 1080px;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* ===== Seed Bank & HUD ===== */
+.topStrip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 8px;
+  background: linear-gradient(180deg, #3b2618 0%, #26180f 100%);
+  border: 1px solid rgba(196, 146, 86, 0.35);
+  border-radius: 7px;
+  box-shadow: inset 0 1px 0 rgba(255, 224, 178, 0.12), 0 4px 12px rgba(0, 0, 0, 0.3);
+  flex: 0 0 auto;
+}
+
+.sunBox {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 56px;
+  padding: 4px 8px;
+  border-radius: 5px;
+  background: radial-gradient(circle at 50% 30%, rgba(255, 219, 92, 0.24), rgba(84, 52, 16, 0.55));
+  border: 1px solid rgba(255, 213, 79, 0.55);
+  flex: 0 0 auto;
+}
+
+.sunImg {
+  width: 20px;
+  height: 20px;
+  display: block;
+  pointer-events: none;
+}
+
+.seedImg {
+  width: 28px;
+  height: 28px;
+  display: block;
+  pointer-events: none;
+}
+
+.shovelImg {
+  width: 20px;
+  height: 20px;
+  display: block;
+  pointer-events: none;
+}
+
+.sunVal {
+  font-family: var(--mono);
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: #ffe27a;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
+
+.seeds {
+  display: flex;
+  align-items: stretch;
+  gap: 5px;
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.seeds::-webkit-scrollbar {
+  display: none;
+}
+
+.seedBtn {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1px;
+  min-width: 58px;
+  flex: 1 1 0;
+  max-width: 84px;
+  padding: 4px 4px 3px;
+  background: linear-gradient(180deg, #325a3c 0%, #1c3a25 100%);
+  border: 1px solid rgba(154, 232, 126, 0.38);
+  border-radius: 5px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  color: var(--text);
+  cursor: pointer;
+  overflow: hidden;
+  touch-action: none;
+  transition: border-color 0.12s, transform 0.1s, opacity 0.12s, box-shadow 0.12s;
+}
+
+.seedBtn:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.seedBtnSelected {
+  border-color: #ffd54f;
+  box-shadow: 0 0 0 1px #ffd54f, 0 0 14px rgba(255, 213, 79, 0.32);
+  transform: translateY(-1px);
+}
+
+.seedBtnUnaffordable {
+  opacity: 0.48;
+  filter: grayscale(0.45);
+}
+
+.seedBtnCooldown {
+  opacity: 0.65;
+  cursor: default;
+}
+
+.cooldownCurtain {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  background: rgba(6, 12, 20, 0.72);
+  pointer-events: none;
+}
+
+.seedName {
+  font-family: var(--mono);
+  font-size: 0.5rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #cfe4d6;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  z-index: 1;
+}
+
+.seedCost {
+  font-family: var(--mono);
+  font-size: 0.58rem;
+  font-weight: 800;
+  color: #ffe27a;
+  line-height: 1;
+  z-index: 1;
+}
+
+.shovelBtn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 48px;
+  padding: 4px 7px;
+  border-radius: 5px;
+  background: rgba(34, 24, 22, 0.85);
+  border: 1px solid rgba(255, 145, 107, 0.35);
+  color: #ffb89e;
+  font-family: var(--mono);
+  font-size: 0.5rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  flex: 0 0 auto;
+  transition: border-color 0.12s, box-shadow 0.12s, background 0.12s;
+}
+
+.shovelBtnActive {
+  border-color: #ff8562;
+  background: rgba(110, 38, 24, 0.9);
+  color: #fff;
+  box-shadow: 0 0 12px rgba(255, 133, 98, 0.45);
+}
+
+.rightMeta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+
+.waveInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 82px;
+}
+
+.waveTop {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  font-family: var(--mono);
+  font-size: 0.52rem;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.waveTop strong {
+  color: var(--accent);
+}
+
+.waveTrack {
+  position: relative;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(92, 200, 255, 0.12);
+  overflow: hidden;
+}
+
+.waveFill {
+  height: 100%;
+  background: linear-gradient(90deg, #5cc8ff, #7ee068);
+  transition: width 0.2s ease-out;
+}
+
+.hudBtn {
+  min-height: 28px;
+  padding: 4px 7px;
+  font-family: var(--mono);
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  background: rgba(6, 16, 27, 0.55);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: color 0.12s, border-color 0.12s, background 0.12s;
+}
+
+.hudBtn:hover:not(:disabled) {
+  color: var(--text);
+  border-color: var(--accent);
+}
+
+.hudBtn:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+
+.hudBtnFast {
+  color: #07191b;
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+/* ===== Lawn Canvas ===== */
+.wrap {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  border: 1px solid rgba(132, 212, 108, 0.42);
+  border-radius: 7px;
+  overflow: hidden;
+  background: #1b4d2b;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.4);
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+
+.canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+/* ===== Overlays ===== */
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 16px;
+  text-align: center;
+  background: rgba(6, 14, 18, 0.84);
+  backdrop-filter: blur(3px);
+}
+
+.overlayKicker {
+  font-family: var(--mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.22em;
+  color: var(--accent);
+  text-transform: uppercase;
+}
+
+.overlayTitle {
+  font-family: var(--mono);
+  font-size: clamp(1.35rem, 4vw, 2.1rem);
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  color: var(--accent);
+  text-shadow: 0 0 18px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+.overlaySub {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  line-height: 1.55;
+  color: var(--text);
+  max-width: 34rem;
+}
+
+.overlayHint {
+  font-family: var(--mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+}
+
+.touchHint {
+  display: none;
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.08em;
+  color: var(--ink);
+}
+
+.overlayActions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.actionBtn {
+  padding: 10px 22px;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #07191b;
+  background: var(--accent);
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.actionBtn:hover {
+  filter: brightness(1.1);
+}
+
+.secondaryBtn {
+  padding: 10px 16px;
+  font-family: var(--mono);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+@media (pointer: coarse) {
+  .overlayHint {
+    display: none;
+  }
+
+  .touchHint {
+    display: block;
+  }
+}
+
+/* Short landscape phones (e.g. 844x390, 667x375) */
+@media (max-height: 520px) and (orientation: landscape) {
+  .game {
+    gap: 3px;
+  }
+
+  .topStrip {
+    gap: 5px;
+    padding: 3px 5px;
+  }
+
+  .sunBox {
+    min-width: 44px;
+    padding: 2px 5px;
+  }
+
+  .sunImg,
+  .shovelImg {
+    width: 17px;
+    height: 17px;
+  }
+
+  .seedImg {
+    width: 23px;
+    height: 23px;
+  }
+
+  .sunVal {
+    font-size: 0.76rem;
+  }
+
+  .seedBtn {
+    min-width: 46px;
+    padding: 2px 3px;
+  }
+
+  .seedName {
+    display: none;
+  }
+
+  .seedCost {
+    font-size: 0.52rem;
+  }
+
+  .shovelBtn {
+    min-width: 40px;
+    padding: 3px 5px;
+    font-size: 0.45rem;
+  }
+
+  .waveInfo {
+    min-width: 64px;
+  }
+
+  .waveTop {
+    font-size: 0.46rem;
+  }
+
+  .hudBtn {
+    min-height: 24px;
+    padding: 3px 5px;
+    font-size: 0.5rem;
+  }
+
+  .overlay {
+    gap: 6px;
+    padding: 10px;
+  }
+
+  .overlayTitle {
+    font-size: 1.25rem;
+  }
+
+  .actionBtn,
+  .secondaryBtn {
+    padding: 8px 14px;
+  }
+}

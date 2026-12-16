@@ -131,7 +131,6 @@ export const UPCOMING: UpcomingCategory[] = [
     category: 'Tower Defense / Strategy',
     games: [
       'Kingdom Rush',
-      'Plants vs Zombies',
       'Desktop TD',
       'Auto-Battler',
     ],

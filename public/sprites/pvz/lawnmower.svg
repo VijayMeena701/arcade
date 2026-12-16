@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160">
+  <defs>
+    <linearGradient id="lm-body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f87171"/>
+      <stop offset="50%" stop-color="#dc2626"/>
+      <stop offset="100%" stop-color="#991b1b"/>
+    </linearGradient>
+    <linearGradient id="lm-steel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e2e8f0"/>
+      <stop offset="100%" stop-color="#64748b"/>
+    </linearGradient>
+  </defs>
+  <!-- Handle bar -->
+  <path d="M44 82 L18 32 L30 28" fill="none" stroke="#cbd5e1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M44 82 L18 32 L30 28" fill="none" stroke="#475569" stroke-width="2" stroke-linecap="round"/>
+  <!-- Handle grip -->
+  <path d="M16 34 L32 26" stroke="#1e293b" stroke-width="10" stroke-linecap="round"/>
+  <!-- Mower deck -->
+  <path d="M36 90 L130 86 L138 112 L30 114 Z" fill="url(#lm-body)" stroke="#450a0a" stroke-width="3.4" stroke-linejoin="round"/>
+  <!-- Engine housing -->
+  <rect x="64" y="64" width="44" height="26" rx="6" fill="url(#lm-steel)" stroke="#1e293b" stroke-width="3"/>
+  <rect x="74" y="56" width="24" height="10" rx="3" fill="#334155" stroke="#0f172a" stroke-width="2.4"/>
+  <!-- Wheels -->
+  <circle cx="52" cy="118" r="18" fill="#1e293b" stroke="#0f172a" stroke-width="3"/>
+  <circle cx="52" cy="118" r="8" fill="#cbd5e1"/>
+  <circle cx="116" cy="120" r="15" fill="#1e293b" stroke="#0f172a" stroke-width="3"/>
+  <circle cx="116" cy="120" r="6.5" fill="#cbd5e1"/>
+</svg>

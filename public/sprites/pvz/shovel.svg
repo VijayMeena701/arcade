@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160">
+  <defs>
+    <linearGradient id="sh-blade" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f1f5f9"/>
+      <stop offset="50%" stop-color="#94a3b8"/>
+      <stop offset="100%" stop-color="#475569"/>
+    </linearGradient>
+    <linearGradient id="sh-wood" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#d99a5b"/>
+      <stop offset="100%" stop-color="#7c471b"/>
+    </linearGradient>
+  </defs>
+  <g transform="rotate(38 80 80)">
+    <!-- Handle -->
+    <rect x="72" y="14" width="16" height="58" rx="6" fill="url(#sh-wood)" stroke="#3d1e07" stroke-width="3"/>
+    <!-- Shaft -->
+    <rect x="75" y="70" width="10" height="24" fill="#94a3b8" stroke="#1e293b" stroke-width="2.6"/>
+    <!-- Blade -->
+    <path d="M54 90 L106 90 L102 124 Q80 150 58 124 Z" fill="url(#sh-blade)" stroke="#1e293b" stroke-width="3.2" stroke-linejoin="round"/>
+    <path d="M68 94 L66 120" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.55"/>
+  </g>
+</svg>

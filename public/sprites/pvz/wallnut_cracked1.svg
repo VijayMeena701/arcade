@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160">
+  <defs>
+    <radialGradient id="wn1-shell" cx="35%" cy="28%" r="72%">
+      <stop offset="0%" stop-color="#e3b178"/>
+      <stop offset="55%" stop-color="#b5743a"/>
+      <stop offset="100%" stop-color="#703e15"/>
+    </radialGradient>
+  </defs>
+  <path d="M80 18 C114 18 134 52 132 94 C130 128 108 144 80 144 C52 144 30 128 28 94 C26 52 46 18 80 18 Z" fill="url(#wn1-shell)" stroke="#472409" stroke-width="3.8"/>
+  <!-- Shell crack -->
+  <path d="M46 32 L58 52 L44 74 L56 96 L42 114" fill="none" stroke="#3d1e07" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M58 52 L72 56" fill="none" stroke="#3d1e07" stroke-width="3" stroke-linecap="round"/>
+  <!-- Worried eyes & brows -->
+  <ellipse cx="62" cy="72" rx="11" ry="13" fill="#ffffff" stroke="#3a1e08" stroke-width="2.6"/>
+  <ellipse cx="98" cy="72" rx="11" ry="13" fill="#ffffff" stroke="#3a1e08" stroke-width="2.6"/>
+  <circle cx="64" cy="73" r="5.5" fill="#1b0e04"/>
+  <circle cx="100" cy="73" r="5.5" fill="#1b0e04"/>
+  <circle cx="62" cy="70" r="2" fill="#fff"/>
+  <circle cx="98" cy="70" r="2" fill="#fff"/>
+  <path d="M50 56 L70 53" stroke="#3a1e08" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M90 53 L110 56" stroke="#3a1e08" stroke-width="3.2" stroke-linecap="round"/>
+  <!-- Sweat drop -->
+  <path d="M114 52 Q122 62 116 68 Q109 68 111 60 Z" fill="#7dd3fc" stroke="#0369a1" stroke-width="1.5"/>
+  <!-- Flat nervous mouth -->
+  <path d="M64 108 Q80 104 96 108" fill="none" stroke="#3a1e08" stroke-width="3.4" stroke-linecap="round"/>
+</svg>

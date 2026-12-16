@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160">
+  <defs>
+    <radialGradient id="rp-head" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#8cf27b"/>
+      <stop offset="55%" stop-color="#38b849"/>
+      <stop offset="100%" stop-color="#176123"/>
+    </radialGradient>
+    <linearGradient id="rp-snout" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#58d664"/>
+      <stop offset="100%" stop-color="#196b26"/>
+    </linearGradient>
+    <linearGradient id="rp-leaf" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#48c758"/>
+      <stop offset="100%" stop-color="#114d1c"/>
+    </linearGradient>
+  </defs>
+  <!-- Ground leaves -->
+  <path d="M74 134 C56 122 28 124 18 140 C38 147 62 145 75 137 Z" fill="url(#rp-leaf)" stroke="#0b2e12" stroke-width="3.2" stroke-linejoin="round"/>
+  <path d="M74 134 C92 122 122 125 130 140 C112 147 88 145 75 137 Z" fill="url(#rp-leaf)" stroke="#0b2e12" stroke-width="3.2" stroke-linejoin="round"/>
+  <!-- Stalk -->
+  <path d="M68 82 Q55 110 74 136" fill="none" stroke="#0b2e12" stroke-width="14" stroke-linecap="round"/>
+  <path d="M68 82 Q55 110 74 136" fill="none" stroke="#2c9c3d" stroke-width="8.5" stroke-linecap="round"/>
+  <!-- Spiked double crest -->
+  <g fill="#1d7a2d" stroke="#0b2e12" stroke-width="2.8" stroke-linejoin="round">
+    <polygon points="44,38 12,26 30,48"/>
+    <polygon points="40,52 6,52 34,62"/>
+    <polygon points="42,66 12,74 38,76"/>
+    <polygon points="48,76 24,90 48,84"/>
+  </g>
+  <!-- Reinforced snout -->
+  <path d="M84 42 C104 42 114 35 128 30 C139 28 146 43 146 60 C146 77 139 92 128 90 C114 85 104 78 84 78 Z" fill="url(#rp-snout)" stroke="#0b2e12" stroke-width="3.5" stroke-linejoin="round"/>
+  <!-- Head -->
+  <circle cx="70" cy="60" r="33" fill="url(#rp-head)" stroke="#0b2e12" stroke-width="3.5"/>
+  <ellipse cx="57" cy="41" rx="13" ry="6.5" transform="rotate(-24 57 41)" fill="#c9ffba" opacity="0.45"/>
+  <!-- Twin-ringed barrel -->
+  <ellipse cx="132" cy="60" rx="12" ry="25" fill="#5ce068" stroke="#0b2e12" stroke-width="3.2"/>
+  <ellipse cx="134" cy="60" rx="7" ry="17" fill="#071f0b"/>
+  <!-- Angry determined eye + heavy brow -->
+  <ellipse cx="81" cy="52" rx="7.5" ry="8.5" fill="#071a0b"/>
+  <circle cx="79" cy="49" r="2.6" fill="#ffffff"/>
+  <path d="M68 39 L94 46" stroke="#071a0b" stroke-width="4.5" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160">
+  <defs>
+    <radialGradient id="wn2-shell" cx="35%" cy="28%" r="72%">
+      <stop offset="0%" stop-color="#d8a066"/>
+      <stop offset="55%" stop-color="#a1622d"/>
+      <stop offset="100%" stop-color="#5e320e"/>
+    </radialGradient>
+  </defs>
+  <path d="M80 20 C112 20 132 54 130 94 C128 128 108 144 80 144 C52 144 32 128 30 94 C28 54 48 20 80 20 Z" fill="url(#wn2-shell)" stroke="#3d1e07" stroke-width="3.8"/>
+  <!-- Heavy cracks -->
+  <path d="M44 32 L58 54 L42 78 L58 102 L44 124" fill="none" stroke="#2d1404" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M114 34 L98 56 L112 80 L96 108 L112 128" fill="none" stroke="#2d1404" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M78 20 L84 44 L72 58" fill="none" stroke="#2d1404" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Eyes -->
+  <ellipse cx="64" cy="74" rx="10.5" ry="12" fill="#ffffff" stroke="#3a1e08" stroke-width="2.6"/>
+  <ellipse cx="96" cy="74" rx="10.5" ry="12" fill="#ffffff" stroke="#3a1e08" stroke-width="2.6"/>
+  <circle cx="65" cy="75" r="4.5" fill="#1b0e04"/>
+  <circle cx="97" cy="75" r="4.5" fill="#1b0e04"/>
+  <!-- Grimace -->
+  <path d="M64 112 Q80 100 96 112" fill="none" stroke="#3a1e08" stroke-width="3.6" stroke-linecap="round"/>
+  <!-- Tear -->
+  <path d="M54 88 Q48 97 54 102 Q60 97 54 88 Z" fill="#7dd3fc"/>
+</svg>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160">
+  <defs>
+    <linearGradient id="ac-grad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#fb923c"/>
+      <stop offset="45%" stop-color="#f97316"/>
+      <stop offset="100%" stop-color="#c2410c"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="81" cy="64" rx="34" ry="8.5" fill="#ea580c" stroke="#5c1d05" stroke-width="2.8"/>
+  <path d="M54 63 L73 14 Q81 10 89 14 L108 63 Q81 68 54 63 Z" fill="url(#ac-grad)" stroke="#5c1d05" stroke-width="2.8" stroke-linejoin="round"/>
+  <path d="M63 42 Q81 46 99 42 L95 32 Q81 35 67 32 Z" fill="#fff7ed" opacity="0.92"/>
+  <path d="M74 20 L63 57" stroke="#fed7aa" stroke-width="3" stroke-linecap="round" opacity="0.5"/>
+</svg>

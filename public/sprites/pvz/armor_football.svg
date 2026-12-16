@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160">
+  <defs>
+    <radialGradient id="af-helm" cx="38%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#f87171"/>
+      <stop offset="55%" stop-color="#dc2626"/>
+      <stop offset="100%" stop-color="#7f1d1d"/>
+    </radialGradient>
+  </defs>
+  <path d="M49 72 C47 44 68 34 88 36 C108 38 116 56 113 80 L98 82 L94 64 L68 62 L58 76 Z" fill="url(#af-helm)" stroke="#3b0707" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M74 36 Q90 36 98 44 L90 47 Q82 42 68 42 Z" fill="#ffffff" opacity="0.9"/>
+  <circle cx="98" cy="68" r="4" fill="#3b0707"/>
+  <path d="M56 64 L38 66 L40 80 L58 78 M39 73 L58 72" fill="none" stroke="#e2e8f0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M56 64 L38 66 L40 80 L58 78" fill="none" stroke="#475569" stroke-width="1.2" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160">
+  <defs>
+    <radialGradient id="zb-skin" cx="40%" cy="35%" r="70%">
+      <stop offset="0%" stop-color="#b5d68a"/>
+      <stop offset="65%" stop-color="#80a85b"/>
+      <stop offset="100%" stop-color="#537338"/>
+    </radialGradient>
+    <linearGradient id="zb-coat" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#6b5244"/>
+      <stop offset="100%" stop-color="#3e2e26"/>
+    </linearGradient>
+    <linearGradient id="zb-pants" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#444b57"/>
+      <stop offset="100%" stop-color="#22262e"/>
+    </linearGradient>
+  </defs>
+  <!-- Legs & Shoes -->
+  <g stroke="#181b16" stroke-width="2.8" stroke-linejoin="round">
+    <path d="M62 110 L56 140 L70 140 L75 110 Z" fill="url(#zb-pants)"/>
+    <path d="M84 110 L88 140 L102 140 L97 110 Z" fill="url(#zb-pants)"/>
+    <path d="M48 140 C48 134 62 134 72 138 L72 146 L48 146 Z" fill="#2b211b"/>
+    <path d="M80 140 C80 134 94 134 104 138 L104 146 L80 146 Z" fill="#2b211b"/>
+  </g>
+  <!-- Back outstretched arm -->
+  <path d="M64 76 L26 70 L24 81 L62 87 Z" fill="#6d914d" stroke="#181b16" stroke-width="2.8" stroke-linejoin="round"/>
+  <path d="M26 70 C18 69 16 76 19 80 L25 81 Z" fill="#6d914d" stroke="#181b16" stroke-width="2.6"/>
+  <!-- Tattered blazer torso -->
+  <path d="M56 64 C56 58 102 58 104 64 L108 114 L98 109 L88 116 L78 109 L68 116 L54 112 Z" fill="url(#zb-coat)" stroke="#181b16" stroke-width="3.2" stroke-linejoin="round"/>
+  <!-- Shirt + Tie -->
+  <polygon points="68,62 90,62 79,86" fill="#e2dcd0" stroke="#181b16" stroke-width="2"/>
+  <polygon points="76,65 82,65 84,96 78,103 73,96" fill="#d93829" stroke="#59120c" stroke-width="1.8"/>
+  <!-- Coat lapels -->
+  <polygon points="64,62 72,62 74,80 62,76" fill="#4f3b31" stroke="#181b16" stroke-width="2"/>
+  <polygon points="94,62 86,62 83,80 96,76" fill="#4f3b31" stroke="#181b16" stroke-width="2"/>
+  <!-- Front outstretched arm & tattered sleeve -->
+  <path d="M68 78 L46 80 L45 92 L69 90 Z" fill="url(#zb-coat)" stroke="#181b16" stroke-width="2.8" stroke-linejoin="round"/>
+  <path d="M46 82 L22 83 L20 93 L46 91 Z" fill="url(#zb-skin)" stroke="#181b16" stroke-width="2.8" stroke-linejoin="round"/>
+  <path d="M22 83 C14 82 12 88 16 93 L22 93 Z" fill="url(#zb-skin)" stroke="#181b16" stroke-width="2.6"/>
+  <!-- Lumpy zombie head -->
+  <path d="M52 44 C50 22 68 12 86 14 C104 16 112 32 110 50 C108 64 94 72 78 72 C62 72 53 60 52 44 Z" fill="url(#zb-skin)" stroke="#181b16" stroke-width="3.2"/>
+  <!-- Ear -->
+  <ellipse cx="106" cy="44" rx="5.5" ry="8" fill="#7fa65a" stroke="#181b16" stroke-width="2.4"/>
+  <!-- Wispy hair strands -->
+  <path d="M68 15 Q66 6 74 10 M82 14 Q86 5 90 12 M94 17 Q102 10 100 19" fill="none" stroke="#22261e" stroke-width="2.4" stroke-linecap="round"/>
+  <!-- Eye bags + uneven goofy buggy eyes -->
+  <ellipse cx="64" cy="39" rx="10" ry="10.5" fill="#fffde7" stroke="#181b16" stroke-width="2.6"/>
+  <ellipse cx="86" cy="40" rx="8" ry="8.5" fill="#fffde7" stroke="#181b16" stroke-width="2.6"/>
+  <circle cx="62" cy="40" r="3.6" fill="#141812"/>
+  <circle cx="84" cy="40" r="3.2" fill="#141812"/>
+  <!-- Crooked jaw + teeth -->
+  <path d="M57 56 Q72 64 90 57 Q86 68 70 67 Q59 66 57 56 Z" fill="#42181d" stroke="#181b16" stroke-width="2.2"/>
+  <rect x="63" y="57" width="6" height="5" rx="1" fill="#f3ecd6"/>
+  <rect x="75" y="58" width="5" height="4.5" rx="1" fill="#f3ecd6"/>
+</svg>
