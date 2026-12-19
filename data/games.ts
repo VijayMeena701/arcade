@@ -237,6 +237,32 @@ export const GAMES: GameDef[] = [
     orientation: 'landscape',
     load: () => import('@/games/pvz'),
   },
+  {
+    id: 'freecell',
+    index: '18',
+    title: 'FREECELL',
+    tagline: 'Every card face up',
+    description:
+      'The open-information card classic. Use four temporary cells, build alternating-color sequences downward, and raise all four foundations from Ace to King.',
+    controls: 'DRAG / TAP · H HINT · A AUTO · Z UNDO',
+    touchControls: 'TAP OR DRAG CARDS',
+    accent: '#e9c46a',
+    orientation: 'landscape',
+    load: () => import('@/games/freecell'),
+  },
+  {
+    id: 'blackjack',
+    index: '19',
+    title: 'BLACKJACK',
+    tagline: 'Beat the dealer to 21',
+    description:
+      'Six-deck casino blackjack with 3:2 payouts, splits up to four hands, double down, insurance, late surrender, Perfect Pairs, and Basic Strategy hints.',
+    controls: 'H HIT · S STAND · D DOUBLE · P SPLIT · R SURRENDER · Q HINT',
+    touchControls: 'TAP CHIPS · TAP ACTIONS',
+    accent: '#f0b857',
+    orientation: 'any',
+    load: () => import('@/games/blackjack'),
+  },
 ];
 
 export const COMING_SOON: { index: string; title: string }[] = [];

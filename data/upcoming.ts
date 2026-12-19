@@ -94,8 +94,6 @@ export const UPCOMING: UpcomingCategory[] = [
   {
     category: 'Cards / Board',
     games: [
-      'FreeCell',
-      'Blackjack',
       'Video Poker',
       'Mahjong Solitaire',
       'Checkers',

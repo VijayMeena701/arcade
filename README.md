@@ -9,9 +9,24 @@ A collection of classic arcade games rebuilt for the web — blueprint-styled, k
 | # | Game | Controls |
 |---|------|----------|
 | 01 | Snake | Arrows / WASD / Swipe |
-| 02 | Pong | Mouse / Drag / ↑↓ |
+| 02 | Pong | Mouse / Drag / ←→ |
 | 03 | Tetris | ←→/AD move · W rotate · Space drop |
 | 04 | Flappy | Space / Click / Tap |
+| 05 | Breakout | Mouse / ←→ move · Space launch |
+| 06 | Invaders | ←→/AD or drag · Space/Z fire |
+| 07 | Galaga | ←→/AD or drag · Space/Z fire |
+| 08 | Asteroids | ←→ rotate · ↑ thrust · Space fire |
+| 09 | Centipede | ←→/AD or drag · Space/Z fire |
+| 10 | Defender | ←→/AD or drag · Space/Z fire · B bomb |
+| 11 | Dr. Mario | ←→/AD move · ↑ rotate · Space drop |
+| 12 | Top Racer | ↑ gas · ↓ brake · ←→ steer |
+| 13 | Solitaire | Drag / click · Space draw · Z undo |
+| 14 | Cookie Clicker | Click/tap cookie · Buy buildings |
+| 15 | Wordle | Type word · Enter submit · Backspace delete |
+| 16 | Spider Solitaire | Drag/tap to move · Space deal · Z undo |
+| 17 | Plants vs Zombies | 1-6/click plant · X shovel · F 2x speed |
+| 18 | FreeCell | Drag/tap · H hint · A auto · Z undo |
+| 19 | Blackjack | H hit · S stand · D double · P split · R surrender · Q hint |
 
 All games persist high scores in `localStorage` (`arcade-best-<game>`).
 
@@ -22,7 +37,7 @@ npm install
 npm run dev    # http://localhost:3000
 ```
 
-Other scripts: `npm run build`, `npm run lint`, `npm start`.
+Other scripts: `npm run build`, `npm run lint`, `npm test`, `npm start`.
 
 ## Project Structure
 
