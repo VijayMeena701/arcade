@@ -606,7 +606,7 @@ const Spider = () => {
     }
   }, [elapsed, game, status, suitCount]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const board = boardRef.current;
     if (!board) return;
     const measure = () => {

@@ -1,0 +1,463 @@
+.game {
+  width: 100%;
+  max-width: 980px;
+  min-height: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: var(--text);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.hud {
+  width: 100%;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  flex-wrap: wrap;
+}
+
+.stats {
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 2vw, 20px);
+  flex-wrap: wrap;
+}
+
+.stats > div {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.stats span {
+  color: var(--muted);
+  font-size: 0.64rem;
+  letter-spacing: 0.14em;
+}
+
+.stats strong {
+  color: var(--accent);
+  font-size: 0.98rem;
+  font-weight: 800;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.actions > button {
+  min-height: 36px;
+  padding: 7px 12px;
+  border-radius: 4px;
+  border: 1px solid color-mix(in srgb, var(--line) 140%, rgba(255, 255, 255, 0.1));
+  background: rgba(6, 16, 27, 0.62);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+
+.actions > button:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.actions > button:disabled {
+  opacity: 0.36;
+  cursor: default;
+}
+
+.stage {
+  position: relative;
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.boardWrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.board {
+  position: relative;
+  border-radius: 10px;
+  border: 2px solid rgba(140, 178, 212, 0.32);
+  background: linear-gradient(155deg, #162232 0%, #0d1622 100%);
+  box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.45), 0 18px 40px rgba(0, 0, 0, 0.42);
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  overflow: visible;
+}
+
+.gridBg {
+  display: grid;
+}
+
+.cell {
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  transition: background 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+}
+
+.exitLaneCell {
+  background: rgba(239, 68, 68, 0.07);
+  border-color: rgba(239, 68, 68, 0.15);
+}
+
+.reachableCell {
+  background: rgba(255, 224, 138, 0.16);
+  border-color: rgba(255, 224, 138, 0.48);
+  cursor: pointer;
+}
+
+.hintTargetCell {
+  background: rgba(100, 240, 163, 0.22);
+  border-color: #64f0a3;
+  box-shadow: inset 0 0 10px rgba(100, 240, 163, 0.35);
+}
+
+.exitGate {
+  position: absolute;
+  right: -24px;
+  width: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0 5px 5px 0;
+  border: 1px solid rgba(239, 68, 68, 0.58);
+  border-left: none;
+  background: repeating-linear-gradient(
+    -45deg,
+    rgba(239, 68, 68, 0.35) 0 4px,
+    rgba(24, 14, 18, 0.85) 4px 8px
+  );
+  pointer-events: none;
+}
+
+.exitGate span {
+  writing-mode: vertical-rl;
+  font-family: var(--mono);
+  font-size: 0.56rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: #ffd5d5;
+}
+
+.vehicleLayer {
+  position: absolute;
+  pointer-events: none;
+}
+
+.vehicle {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: auto;
+  cursor: grab;
+  transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), filter 0.14s ease;
+  will-change: transform;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.45));
+}
+
+.vehicleDragging {
+  cursor: grabbing;
+  transition: none;
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.62)) brightness(1.06);
+}
+
+.vehicleSelected svg rect:first-child {
+  stroke: #ffe08a;
+  stroke-width: 2.6;
+}
+
+.vehicleHint svg rect:first-child {
+  stroke: #5ce1e6;
+  stroke-width: 2.8;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 20px;
+  border-radius: 10px;
+  background: rgba(8, 15, 24, 0.88);
+  backdrop-filter: blur(4px);
+  text-align: center;
+}
+
+.overlayKicker {
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+}
+
+.overlay h2 {
+  margin: 0;
+  font-size: clamp(1.8rem, 5vw, 2.5rem);
+  letter-spacing: 0.15em;
+  color: #ffd447;
+  text-shadow: 0 0 18px rgba(255, 212, 71, 0.4);
+}
+
+.overlay p {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  color: #d6e4f0;
+}
+
+.overlayBtns {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.overlayBtns > button {
+  min-height: 42px;
+  padding: 9px 18px;
+  border-radius: 5px;
+  border: 1px solid var(--line);
+  background: rgba(14, 28, 42, 0.88);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+}
+
+.overlayBtns > button.primaryBtn {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #161104;
+}
+
+.notice {
+  height: 20px;
+  min-height: 20px;
+  line-height: 20px;
+  flex: 0 0 auto;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  text-align: center;
+}
+
+.noticeHint {
+  color: #8cf1f5;
+  font-weight: 700;
+}
+
+/* ===== Level Select Modal ===== */
+.modalOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(5, 11, 18, 0.86);
+  backdrop-filter: blur(4px);
+}
+
+.modalCard {
+  width: 100%;
+  max-width: 660px;
+  max-height: 84dvh;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 107, 107, 0.42);
+  background: #0b1824;
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.6);
+}
+
+.modalHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.modalHead h3 {
+  margin: 0;
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 0.84rem;
+  letter-spacing: 0.14em;
+}
+
+.modalHead button {
+  min-height: 34px;
+  padding: 6px 12px;
+  border-radius: 4px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.levelGrid {
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+  padding-right: 2px;
+}
+
+.levelBtn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 10px 11px;
+  border-radius: 5px;
+  border: 1px solid var(--line);
+  background: rgba(13, 28, 43, 0.72);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.levelBtn:hover {
+  border-color: var(--accent);
+}
+
+.levelCurrent {
+  border-color: var(--accent);
+  background: rgba(255, 107, 107, 0.15);
+}
+
+.levelDone {
+  border-color: rgba(100, 240, 163, 0.42);
+}
+
+.lvlNum {
+  font-family: var(--mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+}
+
+.lvlName {
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  color: #eef5fc;
+}
+
+.lvlStars {
+  font-family: var(--mono);
+  font-size: 0.64rem;
+  color: #ffd447;
+}
+
+@media (max-width: 720px) {
+  .game {
+    gap: 6px;
+  }
+
+  .hud {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+
+  .stats {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .stats span {
+    font-size: 0.56rem;
+  }
+
+  .stats strong {
+    font-size: 0.88rem;
+  }
+
+  .actions {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 4px;
+    width: 100%;
+  }
+
+  .actions > button {
+    min-height: 36px;
+    padding: 6px 2px;
+    font-size: 0.58rem;
+    letter-spacing: 0.03em;
+  }
+
+  .exitGate {
+    right: -18px;
+    width: 18px;
+  }
+
+  .notice {
+    font-size: 0.58rem;
+  }
+}
+
+@media (max-height: 520px) and (orientation: landscape) {
+  .game {
+    gap: 4px;
+  }
+
+  .hud {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+  }
+
+  .actions {
+    display: flex;
+    width: auto;
+  }
+
+  .actions > button {
+    min-height: 28px;
+    padding: 4px 10px;
+    font-size: 0.6rem;
+  }
+}

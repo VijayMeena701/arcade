@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { onArcadePause } from '@/components/arcade/mobile';
 import styles from './Solitaire.module.css';
 
@@ -243,8 +243,8 @@ const Solitaire = () => {
     }
   }, []);
 
-  // Measure wrap & tableau container for exact 5:7 card sizing and dynamic stack compression
-  useEffect(() => {
+  // Measure wrap & tableau container synchronously before first paint
+  useLayoutEffect(() => {
     const wrapEl = wrapRef.current;
     const tabEl = tableauRowRef.current;
     if (!wrapEl || !tabEl) return;
@@ -781,14 +781,14 @@ const Solitaire = () => {
           <div className={styles.stat}><span>Hi</span><strong>{best}</strong></div>
         </div>
         <div className={styles.hudActions}>
-          {canAutoComplete && (
-            <button
-              className={`${styles.hudBtn} ${styles.hudBtnAccent}`}
-              onClick={() => setAutoCompleting(true)}
-            >
-              [AUTO-COMPLETE]
-            </button>
-          )}
+          <button
+            className={`${styles.hudBtn} ${canAutoComplete ? styles.hudBtnAccent : ''}`}
+            disabled={!canAutoComplete}
+            onClick={() => setAutoCompleting(true)}
+            title="Auto-complete when all cards are uncovered"
+          >
+            [AUTO]
+          </button>
           <button
             className={styles.hudBtn}
             onClick={() => setDrawCount((d) => (d === 1 ? 3 : 1))}

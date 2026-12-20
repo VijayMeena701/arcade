@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   addBetChip,
   allInBet,
@@ -456,8 +456,8 @@ const Blackjack = () => {
     return () => window.clearTimeout(timer);
   }, [game, playTone, updateGame]);
 
-  // Measure table dimensions for responsive card sizing
-  useEffect(() => {
+  // Measure table dimensions synchronously before first paint
+  useLayoutEffect(() => {
     const el = tableRef.current;
     if (!el) return;
     const measure = () => {

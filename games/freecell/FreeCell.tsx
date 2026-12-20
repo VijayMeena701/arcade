@@ -736,7 +736,7 @@ const FreeCell = () => {
     }
   }, [elapsed, game, status]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const board = boardRef.current;
     if (!board) return;
     const measure = () => {

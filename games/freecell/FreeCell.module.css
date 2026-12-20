@@ -49,6 +49,7 @@
 
 .stats strong {
   display: inline-block;
+  min-width: 2.2ch;
   color: var(--accent);
   font-size: 1.04rem;
   font-weight: 700;
@@ -617,14 +618,15 @@
 }
 
 .notice {
-  min-height: 18px;
+  height: 20px;
+  min-height: 20px;
   flex: 0 0 auto;
   overflow: hidden;
   color: var(--muted);
   font-family: var(--mono);
   font-size: 0.68rem;
   letter-spacing: 0.06em;
-  line-height: 1.45;
+  line-height: 20px;
   text-align: center;
   text-overflow: ellipsis;
   white-space: nowrap;

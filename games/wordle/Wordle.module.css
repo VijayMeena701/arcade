@@ -68,22 +68,28 @@
 }
 
 .resultBanner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
   display: flex;
   width: 100%;
-  min-height: 48px;
+  min-height: 51px;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   padding: 7px 10px;
-  border: 1px solid rgba(141, 207, 122, 0.45);
+  border: 1px solid rgba(141, 207, 122, 0.52);
   border-radius: 4px;
-  background: linear-gradient(100deg, rgba(80, 127, 69, 0.28), rgba(13, 21, 25, 0.6));
+  background: linear-gradient(100deg, rgba(31, 56, 29, 0.97), rgba(13, 21, 25, 0.98));
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
   animation: resultArrive 0.24s ease-out both;
 }
 
 .resultLoss {
-  border-color: rgba(214, 172, 87, 0.45);
-  background: linear-gradient(100deg, rgba(138, 105, 43, 0.23), rgba(13, 21, 25, 0.6));
+  border-color: rgba(214, 172, 87, 0.52);
+  background: linear-gradient(100deg, rgba(64, 48, 20, 0.97), rgba(13, 21, 25, 0.98));
 }
 
 .resultBanner > div {

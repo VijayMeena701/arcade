@@ -48,6 +48,7 @@
 .topBar {
   width: 100%;
   max-width: 860px;
+  min-height: 42px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -582,6 +583,7 @@
   }
 
   .topBar {
+    min-height: 40px;
     gap: 0.6rem;
     padding: 0.35rem 0.25rem 0.45rem;
     margin-bottom: 0.35rem;

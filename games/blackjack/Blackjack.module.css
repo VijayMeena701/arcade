@@ -117,9 +117,11 @@
   position: relative;
   z-index: 2;
   width: 100%;
+  min-height: 76px;
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 8px;
 }
 
@@ -173,6 +175,11 @@
   flex-direction: column;
   align-items: center;
   gap: 8px;
+}
+
+.playerZone {
+  min-height: calc(var(--card-h) + 52px);
+  justify-content: flex-end;
 }
 
 .zoneHeader {
@@ -259,8 +266,12 @@
 .banner {
   position: relative;
   z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
   max-width: min(94%, 640px);
-  padding: 7px 14px;
+  padding: 6px 14px;
   border-radius: 6px;
   border: 1px solid rgba(240, 184, 87, 0.28);
   background: rgba(7, 18, 14, 0.82);
@@ -457,6 +468,7 @@
 /* ===== Action Dock (Large, Tap-Friendly Controls) ===== */
 .dock {
   flex: 0 0 auto;
+  min-height: 68px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1029,8 +1041,10 @@
   }
 
   .dock {
+    min-height: 112px;
     flex-direction: column;
     align-items: stretch;
+    justify-content: center;
     gap: 8px;
     padding: 8px;
   }

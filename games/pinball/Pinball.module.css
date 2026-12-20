@@ -1,0 +1,245 @@
+.game {
+  width: 100%;
+  max-width: 680px;
+  min-height: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: var(--text);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.hud {
+  width: 100%;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  flex-wrap: wrap;
+}
+
+.stats {
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 2vw, 18px);
+  flex-wrap: wrap;
+}
+
+.stats > div {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.stats span {
+  color: var(--muted);
+  font-size: 0.64rem;
+  letter-spacing: 0.14em;
+}
+
+.stats strong {
+  color: var(--accent);
+  font-size: 1.02rem;
+  font-weight: 800;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.actions > button {
+  min-height: 36px;
+  padding: 7px 12px;
+  border-radius: 4px;
+  border: 1px solid color-mix(in srgb, var(--line) 140%, rgba(255, 255, 255, 0.1));
+  background: rgba(6, 16, 27, 0.62);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+
+.actions > button:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.actions > button:disabled {
+  opacity: 0.36;
+  cursor: default;
+}
+
+.stage {
+  position: relative;
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.canvas {
+  display: block;
+  border-radius: 12px;
+  border: 2px solid color-mix(in srgb, var(--accent) 42%, transparent);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.48), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 20px;
+  border-radius: 12px;
+  background: rgba(7, 15, 25, 0.88);
+  backdrop-filter: blur(4px);
+  text-align: center;
+  cursor: pointer;
+}
+
+.kicker {
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+}
+
+.overlay h2 {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: clamp(1.5rem, 5vw, 2.2rem);
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  color: #f6fbff;
+}
+
+.overlay p {
+  margin: 0;
+  max-width: 24rem;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  line-height: 1.6;
+  color: #d2e2ef;
+}
+
+.hint {
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+}
+
+.primaryBtn {
+  min-height: 44px;
+  padding: 10px 22px;
+  border-radius: 5px;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: #140f04;
+  font-family: var(--mono);
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  cursor: pointer;
+}
+
+.primaryBtn:hover {
+  filter: brightness(1.08);
+}
+
+.padBar {
+  flex: 0 0 auto;
+  width: 100%;
+  max-width: 460px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.flipBtn,
+.centerBtn {
+  min-height: 46px;
+  padding: 10px 14px;
+  border-radius: 6px;
+  border: 1px solid rgba(92, 200, 255, 0.35);
+  background: rgba(12, 27, 43, 0.88);
+  color: #e6f2fc;
+  font-family: var(--mono);
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  touch-action: none;
+  transition: transform 0.08s ease, border-color 0.12s ease, background 0.12s ease;
+}
+
+.flipBtn[data-pressed='true'],
+.centerBtn[data-pressed='true'] {
+  transform: scale(0.97);
+  border-color: var(--accent);
+  background: rgba(255, 183, 3, 0.2);
+  color: #fff5cc;
+}
+
+.launchBtn {
+  border-color: var(--accent);
+  background: rgba(255, 183, 3, 0.16);
+  color: #ffe294;
+}
+
+@media (max-width: 720px) {
+  .game {
+    gap: 6px;
+  }
+
+  .hud {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+
+  .stats {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .stats span {
+    font-size: 0.56rem;
+  }
+
+  .stats strong {
+    font-size: 0.9rem;
+  }
+
+  .actions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+  }
+
+  .actions > button {
+    min-height: 36px;
+    padding: 6px 4px;
+    font-size: 0.66rem;
+  }
+}

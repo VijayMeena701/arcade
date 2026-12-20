@@ -598,14 +598,15 @@
 }
 
 .notice {
-  min-height: 15px;
+  height: 18px;
+  min-height: 18px;
   flex: 0 0 auto;
   overflow: hidden;
   color: var(--muted);
   font-family: var(--mono);
   font-size: 0.56rem;
   letter-spacing: 0.08em;
-  line-height: 1.4;
+  line-height: 18px;
   text-align: center;
   text-overflow: ellipsis;
   white-space: nowrap;

@@ -27,6 +27,11 @@ A collection of classic arcade games rebuilt for the web — blueprint-styled, k
 | 17 | Plants vs Zombies | 1-6/click plant · X shovel · F 2x speed |
 | 18 | FreeCell | Drag/tap · H hint · A auto · Z undo |
 | 19 | Blackjack | H hit · S stand · D double · P split · R surrender · Q hint |
+| 20 | Chess | Drag/tap · H hint · Z undo · F flip |
+| 21 | 2048 | Arrows / WASD / Swipe · H hint · Z undo |
+| 22 | Pinball | ←→/A·D flip · Space launch · ↑ nudge |
+| 23 | Rush Hour | Drag/tap · Arrows move · H hint · Z undo · L levels |
+| 24 | Pipe Mania | Click/tap place · Arrows + Space · F fast flow |
 
 All games persist high scores in `localStorage` (`arcade-best-<game>`).
 

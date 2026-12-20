@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ARCADE_PAUSE_EVENT } from '@/components/arcade/mobile';
 import styles from './SnakeGame.module.css';
 
@@ -397,16 +397,7 @@ const SnakeGame = () => {
         if (bonusRef.current && !inBounds(bonusRef.current)) clearBonus();
     }, [resetBoard, spawnFood, clearBonus]);
 
-    useEffect(() => {
-        // Defer initial measure + board reset one frame so setState isn't synchronous in the effect
-        const initId = requestAnimationFrame(() => {
-            const { board, grid } = computeSize();
-            gridSizeRef.current = grid;
-            setGridSize(grid);
-            setBoardSize(board);
-            resetBoard();
-        });
-
+    useLayoutEffect(() => {
         const onResize = () => {
             const { board: b, grid: g } = computeSize();
             setBoardSize(b);
@@ -417,6 +408,7 @@ const SnakeGame = () => {
             }
         };
 
+        onResize();
         window.addEventListener('resize', onResize);
         window.addEventListener('orientationchange', onResize);
         const ro = typeof ResizeObserver !== 'undefined' && stageRef.current
@@ -424,12 +416,11 @@ const SnakeGame = () => {
             : null;
         if (ro && stageRef.current) ro.observe(stageRef.current);
         return () => {
-            cancelAnimationFrame(initId);
             window.removeEventListener('resize', onResize);
             window.removeEventListener('orientationchange', onResize);
             ro?.disconnect();
         };
-    }, [resetBoard, handleGridChange]);
+    }, [handleGridChange]);
 
     const cellSize = boardSize / gridSize;
 

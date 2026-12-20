@@ -263,6 +263,71 @@ export const GAMES: GameDef[] = [
     orientation: 'any',
     load: () => import('@/games/blackjack'),
   },
+  {
+    id: 'chess',
+    index: '20',
+    title: 'CHESS',
+    tagline: 'Checkmate protocol',
+    description:
+      'Full-rules tournament chess with castling, en passant, promotion, threefold & 50-move draws, alpha-beta CPU in three tiers, pass-and-play, clocks, and hints.',
+    controls: 'DRAG / TAP · H HINT · Z UNDO · F FLIP',
+    touchControls: 'TAP OR DRAG PIECES',
+    accent: '#7cd992',
+    orientation: 'any',
+    load: () => import('@/games/chess'),
+  },
+  {
+    id: '2048',
+    index: '21',
+    title: '2048',
+    tagline: 'Slide to double',
+    description:
+      'Slide and merge matching powers of two across 3×3, 4×4, or 5×5 boards. Chain combos toward 2048 and keep going with undo and expectimax hints.',
+    controls: 'ARROWS / WASD · H HINT · Z UNDO · N NEW',
+    touchControls: 'SWIPE TO SLIDE',
+    accent: '#ffb703',
+    orientation: 'any',
+    load: () => import('@/games/2048'),
+  },
+  {
+    id: 'pinball',
+    index: '22',
+    title: 'PINBALL',
+    tagline: 'Silver ball wizardry',
+    description:
+      'Neon cabinet pinball with spring plunger, tapered flippers, pop bumpers, slingshots, drop-target Multiball, B·O·N bonus lanes, spinner, kickback, and tilt.',
+    controls: '←→ / A·D FLIP · HOLD SPACE LAUNCH · ↑ NUDGE',
+    touchControls: 'TAP LEFT / RIGHT · HOLD LAUNCH',
+    accent: '#ff9f43',
+    orientation: 'portrait',
+    load: () => import('@/games/pinball'),
+  },
+  {
+    id: 'rushhour',
+    index: '23',
+    title: 'RUSH HOUR',
+    tagline: 'Escape the gridlock',
+    description:
+      'Slide blocking cars and trucks across 24 solver-verified puzzles and endless random jams to guide the red car to the exit in minimum moves.',
+    controls: 'DRAG / TAP · ARROWS MOVE · H HINT · Z UNDO · L LEVELS',
+    touchControls: 'DRAG OR TAP VEHICLES',
+    accent: '#ff6b6b',
+    orientation: 'any',
+    load: () => import('@/games/rushhour'),
+  },
+  {
+    id: 'pipemania',
+    index: '24',
+    title: 'PIPE MANIA',
+    tagline: 'Contain the ooze',
+    description:
+      'Lay interlocking pipes from the 5-piece queue before the green ooze overflows. Cross + junctions twice for +500 and rush flow for bonus points.',
+    controls: 'CLICK / TAP PLACE · ARROWS + SPACE · F FAST FLOW',
+    touchControls: 'TAP GRID TO PLACE PIPES',
+    accent: '#2ee88a',
+    orientation: 'any',
+    load: () => import('@/games/pipemania'),
+  },
 ];
 
 export const COMING_SOON: { index: string; title: string }[] = [];

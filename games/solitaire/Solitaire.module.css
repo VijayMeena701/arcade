@@ -38,6 +38,7 @@
 }
 
 .stat strong {
+  min-width: 2.5ch;
   font-size: 0.96rem;
   font-weight: 600;
   color: var(--accent);
