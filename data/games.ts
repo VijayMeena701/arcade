@@ -1,9 +1,20 @@
 import type { ComponentType } from 'react';
 
+export type GameGenre = 'Arcade' | 'Shooter' | 'Puzzle' | 'Cards & Board' | 'Strategy';
+
+export const GAME_GENRES: GameGenre[] = [
+  'Arcade',
+  'Shooter',
+  'Puzzle',
+  'Cards & Board',
+  'Strategy',
+];
+
 export type GameDef = {
   id: string;
   index: string;
   title: string;
+  genre: GameGenre;
   tagline: string;
   description: string;
   controls: string;
@@ -20,6 +31,7 @@ export const GAMES: GameDef[] = [
     id: 'snake',
     index: '01',
     title: 'SNAKE',
+    genre: 'Arcade',
     tagline: 'Grid survival protocol',
     description:
       "The classic arcade snake. Eat targets, grow longer, and don't hit the walls — or yourself. Golden bonuses are worth extra.",
@@ -33,6 +45,7 @@ export const GAMES: GameDef[] = [
     id: 'pong',
     index: '02',
     title: 'PONG',
+    genre: 'Arcade',
     tagline: 'First to seven',
     description:
       'The original arcade sport. Slide your paddle, angle your shots, and out-rally the CPU. Every hit makes the ball faster.',
@@ -46,6 +59,7 @@ export const GAMES: GameDef[] = [
     id: 'tetris',
     index: '03',
     title: 'TETRIS',
+    genre: 'Puzzle',
     tagline: 'Stack to survive',
     description:
       'The falling-block legend. Rotate, slide, and clear lines before the stack reaches the top. Hold your best piece for later.',
@@ -59,6 +73,7 @@ export const GAMES: GameDef[] = [
     id: 'flappy',
     index: '04',
     title: 'FLAPPY',
+    genre: 'Arcade',
     tagline: 'Thread the gaps',
     description:
       'The one-button classic. Tap to flap, dodge the pipes, and chase a high score. Speed picks up as you survive.',
@@ -72,6 +87,7 @@ export const GAMES: GameDef[] = [
     id: 'breakout',
     index: '05',
     title: 'BREAKOUT',
+    genre: 'Arcade',
     tagline: 'Clear the wall',
     description:
       'The brick-breaking classic. Angle your shots off the paddle, clear every brick, and survive all three balls. Levels get faster.',
@@ -85,6 +101,7 @@ export const GAMES: GameDef[] = [
     id: 'invaders',
     index: '06',
     title: 'INVADERS',
+    genre: 'Shooter',
     tagline: 'Hold the line',
     description:
       'The shoot-em-up classic. Blast the marching alien grid before it reaches your ship — it moves faster as it thins out. Watch for the red UFO.',
@@ -98,6 +115,7 @@ export const GAMES: GameDef[] = [
     id: 'galaga',
     index: '07',
     title: 'GALAGA',
+    genre: 'Shooter',
     tagline: 'Dual fighter protocol',
     description:
       'The legendary shooter. Enemies dive in formation runs, bosses fire tractor beams — rescue your captured fighter for a double ship.',
@@ -111,6 +129,7 @@ export const GAMES: GameDef[] = [
     id: 'asteroids',
     index: '08',
     title: 'ASTEROIDS',
+    genre: 'Shooter',
     tagline: 'Clear the belt',
     description:
       'The vector classic. Rotate, thrust, and blast rocks into smaller ones. Everything wraps around the screen — including you.',
@@ -124,6 +143,7 @@ export const GAMES: GameDef[] = [
     id: 'centipede',
     index: '09',
     title: 'CENTIPEDE',
+    genre: 'Shooter',
     tagline: 'Hold the line',
     description:
       'The segmented swarm classic. Shoot the chain — every hit splits it — and dodge the flea and spider bonus targets.',
@@ -137,6 +157,7 @@ export const GAMES: GameDef[] = [
     id: 'defender',
     index: '10',
     title: 'DEFENDER',
+    genre: 'Shooter',
     tagline: 'Last line of Earth',
     description:
       'The side-scrolling shooter. Blasts descend in waves — kill them before they land, because the ones that do come back angrier.',
@@ -150,6 +171,7 @@ export const GAMES: GameDef[] = [
     id: 'drmario',
     index: '11',
     title: 'DR. MARIO',
+    genre: 'Puzzle',
     tagline: 'Clear the bottle',
     description:
       'The virus-fighting puzzler. Drop two-block capsules, match 4 of a kind in a row or column, and empty the bottle before it overflows.',
@@ -163,6 +185,7 @@ export const GAMES: GameDef[] = [
     id: 'racer',
     index: '12',
     title: 'TOP RACER',
+    genre: 'Arcade',
     tagline: 'Three laps, five cars',
     description:
       'High-speed circuit racing. Out-drive four AI rivals over three laps of a winding track — mind the grass, the corners, and the rubber-banding.',
@@ -176,6 +199,7 @@ export const GAMES: GameDef[] = [
     id: 'solitaire',
     index: '13',
     title: 'SOLITAIRE',
+    genre: 'Cards & Board',
     tagline: 'Klondike patience',
     description:
       'The classic Klondike card game. Stack alternating colors downward on the tableau, build all four foundations from Ace to King, and clear the deck.',
@@ -189,6 +213,7 @@ export const GAMES: GameDef[] = [
     id: 'cookieclicker',
     index: '14',
     title: 'COOKIE CLICKER',
+    genre: 'Strategy',
     tagline: 'Build a bigger bake',
     description:
       'Bake cookies by hand, reinvest in a growing production line, and let your little bakery work while you are away.',
@@ -202,6 +227,7 @@ export const GAMES: GameDef[] = [
     id: 'wordle',
     index: '15',
     title: 'WORDLE',
+    genre: 'Puzzle',
     tagline: 'Six guesses, one word',
     description:
       'Find the hidden five-letter word in six guesses. Use the color feedback to narrow the answer and keep your streak alive.',
@@ -215,6 +241,7 @@ export const GAMES: GameDef[] = [
     id: 'spider',
     index: '16',
     title: 'SPIDER SOLITAIRE',
+    genre: 'Cards & Board',
     tagline: 'Eight runs to freedom',
     description:
       'Build eight same-suit sequences from King down to Ace across ten columns. Choose one, two, or four suits and clear the tableau.',
@@ -228,6 +255,7 @@ export const GAMES: GameDef[] = [
     id: 'pvz',
     index: '17',
     title: 'PLANTS VS ZOMBIES',
+    genre: 'Strategy',
     tagline: 'Defend the lawn',
     description:
       'Harvest sunlight, plant peashooters and wall-nuts across five lanes, and hold back waves of zombies before they reach your house.',
@@ -241,6 +269,7 @@ export const GAMES: GameDef[] = [
     id: 'freecell',
     index: '18',
     title: 'FREECELL',
+    genre: 'Cards & Board',
     tagline: 'Every card face up',
     description:
       'The open-information card classic. Use four temporary cells, build alternating-color sequences downward, and raise all four foundations from Ace to King.',
@@ -254,6 +283,7 @@ export const GAMES: GameDef[] = [
     id: 'blackjack',
     index: '19',
     title: 'BLACKJACK',
+    genre: 'Cards & Board',
     tagline: 'Beat the dealer to 21',
     description:
       'Six-deck casino blackjack with 3:2 payouts, splits up to four hands, double down, insurance, late surrender, Perfect Pairs, and Basic Strategy hints.',
@@ -267,6 +297,7 @@ export const GAMES: GameDef[] = [
     id: 'chess',
     index: '20',
     title: 'CHESS',
+    genre: 'Cards & Board',
     tagline: 'Checkmate protocol',
     description:
       'Full-rules tournament chess with castling, en passant, promotion, threefold & 50-move draws, alpha-beta CPU in three tiers, pass-and-play, clocks, and hints.',
@@ -280,6 +311,7 @@ export const GAMES: GameDef[] = [
     id: '2048',
     index: '21',
     title: '2048',
+    genre: 'Puzzle',
     tagline: 'Slide to double',
     description:
       'Slide and merge matching powers of two across 3×3, 4×4, or 5×5 boards. Chain combos toward 2048 and keep going with undo and expectimax hints.',
@@ -293,6 +325,7 @@ export const GAMES: GameDef[] = [
     id: 'pinball',
     index: '22',
     title: 'PINBALL',
+    genre: 'Arcade',
     tagline: 'Silver ball wizardry',
     description:
       'Neon cabinet pinball with spring plunger, tapered flippers, pop bumpers, slingshots, drop-target Multiball, B·O·N bonus lanes, spinner, kickback, and tilt.',
@@ -306,6 +339,7 @@ export const GAMES: GameDef[] = [
     id: 'rushhour',
     index: '23',
     title: 'RUSH HOUR',
+    genre: 'Puzzle',
     tagline: 'Escape the gridlock',
     description:
       'Slide blocking cars and trucks across 24 solver-verified puzzles and endless random jams to guide the red car to the exit in minimum moves.',
@@ -319,6 +353,7 @@ export const GAMES: GameDef[] = [
     id: 'pipemania',
     index: '24',
     title: 'PIPE MANIA',
+    genre: 'Puzzle',
     tagline: 'Contain the ooze',
     description:
       'Lay interlocking pipes from the 5-piece queue before the green ooze overflows. Cross + junctions twice for +500 and rush flow for bonus points.',
