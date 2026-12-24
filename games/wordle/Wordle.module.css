@@ -11,60 +11,11 @@
   color: #f2f4f1;
 }
 
-.header {
-  display: flex;
-  width: 100%;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 2px 7px;
-  border-bottom: 1px solid rgba(201, 210, 219, 0.18);
-}
-
-.wordmark {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-}
-
 .kicker {
   color: #9dacb8;
   font-family: var(--mono);
   font-size: 0.52rem;
   letter-spacing: 0.16em;
-}
-
-.wordmark h2 {
-  margin: 0;
-  color: #f5f8f3;
-  font-family: var(--mono);
-  font-size: 1.1rem;
-  font-weight: 800;
-  letter-spacing: 0.24em;
-  line-height: 1.1;
-}
-
-.statsButton {
-  padding: 6px 9px;
-  border: 1px solid rgba(201, 210, 219, 0.24);
-  border-radius: 4px;
-  color: #d4ddd9;
-  background: rgba(255, 255, 255, 0.04);
-  cursor: pointer;
-  font-family: var(--mono);
-  font-size: 0.53rem;
-  letter-spacing: 0.1em;
-  transition: border-color 0.15s, color 0.15s, background 0.15s;
-}
-
-.statsButton span {
-  margin-left: 4px;
-  color: var(--accent);
-}
-
-.statsButton:hover {
-  border-color: var(--accent);
-  color: #fff;
-  background: rgba(255, 255, 255, 0.08);
 }
 
 .resultBanner {
@@ -213,17 +164,6 @@
   animation: shakeRow 0.34s ease both;
 }
 
-.toast {
-  display: grid;
-  min-height: 23px;
-  color: #eff3f0;
-  font-size: 0.74rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  place-items: center;
-  text-align: center;
-}
-
 .keyboard {
   display: flex;
   width: 100%;
@@ -284,18 +224,6 @@
 
 .enterKey {
   background: #718b69;
-}
-
-.footer {
-  display: flex;
-  width: 100%;
-  justify-content: center;
-  gap: 14px;
-  padding-top: 4px;
-  color: #80909a;
-  font-family: var(--mono);
-  font-size: 0.45rem;
-  letter-spacing: 0.08em;
 }
 
 .modalBackdrop {
@@ -467,11 +395,6 @@
   .actionKey {
     max-width: 56px;
     font-size: 0.47rem;
-  }
-
-  .footer {
-    gap: 7px;
-    font-size: 0.4rem;
   }
 
   .statsGrid {

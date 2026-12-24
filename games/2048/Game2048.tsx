@@ -12,6 +12,7 @@ import {
   type Tile,
 } from './logic';
 import styles from './Game2048.module.css';
+import { GameHud } from '@/components/arcade/hud';
 
 interface Saved2048 {
   version: number;
@@ -176,7 +177,7 @@ const Game2048 = () => {
       const size = gameRef.current.size;
       const gapPx = size === 5 ? 8 : 10;
       const padPx = size === 5 ? 9 : 11;
-      const avail = Math.max(220, Math.min(stage.clientWidth - 4, stage.clientHeight - 4, 496));
+      const avail = Math.max(220, Math.min(stage.clientWidth - 4, stage.clientHeight - 4, 760));
       const cellPx = Math.max(36, Math.floor((avail - padPx * 2 - gapPx * (size - 1)) / size));
       const boardPx = cellPx * size + gapPx * (size - 1) + padPx * 2;
       setMetrics((prev) =>
@@ -333,41 +334,42 @@ const Game2048 = () => {
 
   return (
     <div className={styles.game}>
-      <header className={styles.hud}>
-        <div className={styles.stats}>
-          <div className={styles.scoreWrap}>
-            <span>SCORE</span>
-            <strong>{game.score}</strong>
-            {game.lastGain > 0 && (
-              <em className={styles.scorePop} key={game.moves}>+{game.lastGain}</em>
-            )}
-          </div>
-          <div><span>BEST</span><strong>{best}</strong></div>
-          <div><span>MAX</span><strong>{game.maxTile}</strong></div>
-          <div><span>MOVES</span><strong>{game.moves}</strong></div>
-        </div>
-
-        <div className={styles.controls}>
-          <div className={styles.sizePicker} role="group" aria-label="Grid size">
-            {([3, 4, 5] as GridSize[]).map((sz) => (
-              <button
-                className={game.size === sz ? styles.sizeActive : ''}
-                key={sz}
-                onClick={() => startNewGame(sz)}
-                type="button"
-              >
-                {sz}×{sz}
-              </button>
-            ))}
-          </div>
-          <div className={styles.actions}>
-            <button disabled={game.over || showWinOverlay} onClick={showHint} title="Suggest optimal slide (H)" type="button">HINT</button>
-            <button disabled={history.length === 0} onClick={undo} title="Undo last move (Z)" type="button">UNDO</button>
-            <button onClick={() => startNewGame()} title="Start new board (N)" type="button">NEW</button>
-            <button onClick={() => setMuted((v) => !v)} type="button">{muted ? 'SND:OFF' : 'SND:ON'}</button>
-          </div>
-        </div>
-      </header>
+      <GameHud
+        stats={[
+          {
+            id: 'score',
+            label: 'SCORE',
+            value: (
+              <>
+                {game.score}
+                {game.lastGain > 0 && (
+                  <em className={styles.scorePop} key={game.moves}>+{game.lastGain}</em>
+                )}
+              </>
+            ),
+            priority: 1,
+          },
+          { id: 'best', label: 'BEST', value: best, priority: 1 },
+          { id: 'moves', label: 'MOVES', value: game.moves, priority: 2 },
+          { id: 'max', label: 'MAX', value: game.maxTile, priority: 3 },
+        ]}
+        primary={[
+          { id: 'hint', label: 'HINT', onClick: showHint, disabled: game.over || showWinOverlay, shortcut: 'H' },
+          { id: 'undo', label: 'UNDO', onClick: undo, disabled: history.length === 0, shortcut: 'Z' },
+        ]}
+        secondary={[
+          ...([3, 4, 5] as GridSize[]).map((sz) => ({
+            id: `size${sz}`,
+            label: `${sz}×${sz}`,
+            // eslint-disable-next-line react-hooks/refs -- GameHud only invokes onClick from button clicks, never during render
+            onClick: () => startNewGame(sz),
+            active: game.size === sz,
+          })),
+          { id: 'new', label: 'NEW', onClick: () => startNewGame(), shortcut: 'N' },
+          { id: 'sound', label: muted ? 'SOUND: OFF' : 'SOUND: ON', onClick: () => setMuted((v) => !v), shortcut: 'M' },
+        ]}
+        status={hint ? { message: `${DIR_ARROW[hint.direction]} ${hint.reason}`, tone: 'hint' } : null}
+      />
 
       <div className={styles.boardStage} ref={stageRef}>
         <div
@@ -459,12 +461,6 @@ const Game2048 = () => {
             </div>
           )}
         </div>
-      </div>
-
-      <div className={`${styles.notice} ${hint ? styles.noticeHint : ''}`} role="status" aria-live="polite">
-        {hint
-          ? `${DIR_ARROW[hint.direction]} ${hint.reason}`
-          : 'Arrow keys / WASD or swipe anywhere on the board to slide & merge tiles.'}
       </div>
     </div>
   );

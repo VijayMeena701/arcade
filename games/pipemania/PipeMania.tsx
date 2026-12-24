@@ -3,6 +3,7 @@ import { ARCADE_PAUSE_EVENT } from '@/components/arcade/mobile';
 import {
   canPlaceAt,
   createLevelState,
+  findPipeManiaHint,
   GRID_COLS,
   GRID_ROWS,
   placePipe,
@@ -14,6 +15,7 @@ import {
   type PipeManiaState,
 } from './logic';
 import styles from './PipeMania.module.css';
+import { GameHud } from '@/components/arcade/hud';
 
 type Status = 'ready' | 'playing' | 'paused' | 'cleared' | 'over';
 
@@ -216,6 +218,7 @@ const renderBoard = (
   cellPx: number,
   hoverCell: { row: number; col: number } | null,
   timeSec: number,
+  hintCell: { row: number; col: number; action: string } | null = null,
 ) => {
   const W = state.cols * cellPx;
   const H = state.rows * cellPx;
@@ -409,6 +412,21 @@ const renderBoard = (
         ctx.strokeRect(x + 3, y + 3, cellPx - 6, cellPx - 6);
       }
 
+      // Hint highlight: pulsing ring + center pip on the recommended cell
+      if (hintCell && hintCell.row === r && hintCell.col === c && !state.over && !state.levelCleared) {
+        const pulse = 0.6 + 0.4 * Math.sin(timeSec * 6);
+        const color = hintCell.action === 'replace' ? '#ffb703' : hintCell.action === 'info' ? '#9cf7c8' : '#5ce1e6';
+        ctx.strokeStyle = color;
+        ctx.globalAlpha = pulse;
+        ctx.lineWidth = 3;
+        ctx.strokeRect(x + 4, y + 4, cellPx - 8, cellPx - 8);
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.arc(x + cellPx / 2, y + cellPx / 2, Math.max(3, cellPx * 0.08) * pulse + 2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
       // Spill burst indicator
       if (state.spillAt && state.spillAt.row === r && state.spillAt.col === c) {
         const pulse = 0.7 + 0.3 * Math.sin(timeSec * 8);
@@ -464,14 +482,20 @@ const PipeMania = () => {
   const stateRef = useRef<PipeManiaState>(createLevelState(1));
   const statusRef = useRef<Status>(status);
   const hoverRef = useRef<{ row: number; col: number } | null>(null);
+  const hintRef = useRef<{ row: number; col: number; action: string } | null>(null);
+  const hintTimerRef = useRef<number | null>(null);
   const bestRef = useRef(best);
   const mutedRef = useRef(muted);
   const bannerRef = useRef(banner);
   const audioRef = useRef<AudioContext | null>(null);
+  const [hintText, setHintText] = useState('');
 
   useEffect(() => { statusRef.current = status; }, [status]);
   useEffect(() => { mutedRef.current = muted; }, [muted]);
   useEffect(() => { bannerRef.current = banner; }, [banner]);
+  useEffect(() => () => {
+    if (hintTimerRef.current !== null) window.clearTimeout(hintTimerRef.current);
+  }, []);
 
   const ensureAudio = useCallback(() => {
     if (typeof window === 'undefined') return;
@@ -533,14 +557,24 @@ const PipeMania = () => {
     if (cur.score > bestRef.current) syncBest(cur.score);
   }, [syncBest]);
 
+  const clearHint = useCallback(() => {
+    hintRef.current = null;
+    setHintText('');
+    if (hintTimerRef.current !== null) {
+      window.clearTimeout(hintTimerRef.current);
+      hintTimerRef.current = null;
+    }
+  }, []);
+
   const startLevel = useCallback((lvl: number, carryScore: number) => {
     ensureAudio();
+    clearHint();
     const fresh = createLevelState(lvl, carryScore);
     stateRef.current = fresh;
     syncHudFromState(fresh);
     statusRef.current = 'playing';
     setStatus('playing');
-  }, [ensureAudio, syncHudFromState]);
+  }, [ensureAudio, syncHudFromState, clearHint]);
 
   const startNewGame = useCallback(() => {
     startLevel(1, 0);
@@ -563,6 +597,28 @@ const PipeMania = () => {
     setFastForward(cur.fastForward);
   }, []);
 
+  const requestHint = useCallback(() => {
+    if (statusRef.current !== 'playing') return;
+    ensureAudio();
+    const cur = stateRef.current;
+    const hint = findPipeManiaHint(cur);
+    if (!hint) {
+      hintRef.current = null;
+      setHintText('NO USEFUL PLACEMENT — PIPELINE IS FINISHED');
+      playTone(200, 150, 0.1, 'sine', 0.03);
+      return;
+    }
+    hintRef.current = { row: hint.row, col: hint.col, action: hint.action };
+    setHintText(`HINT: ${hint.reason}`);
+    playTone(700, 1000, 0.08, 'triangle', 0.04);
+    if (hintTimerRef.current !== null) window.clearTimeout(hintTimerRef.current);
+    hintTimerRef.current = window.setTimeout(() => {
+      hintRef.current = null;
+      setHintText('');
+      hintTimerRef.current = null;
+    }, 6000);
+  }, [ensureAudio, playTone]);
+
   const handlePlaceAt = useCallback((row: number, col: number) => {
     if (statusRef.current !== 'playing') return;
     ensureAudio();
@@ -571,8 +627,10 @@ const PipeMania = () => {
     if (placePipe(cur, row, col)) {
       playEvents(cur.events);
       syncHudFromState(cur);
+      // The frontier moved — any active hint is stale
+      clearHint();
     }
-  }, [ensureAudio, playEvents, syncHudFromState]);
+  }, [ensureAudio, playEvents, syncHudFromState, clearHint]);
 
   // Synchronous pre-paint sizing via useLayoutEffect (0 CLS!)
   useLayoutEffect(() => {
@@ -586,7 +644,7 @@ const PipeMania = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const w = Math.max(240, stage.clientWidth - 4);
       const h = Math.max(200, stage.clientHeight - 4);
-      const cell = Math.max(28, Math.min(68, Math.floor(Math.min(w / GRID_COLS, h / GRID_ROWS))));
+      const cell = Math.max(28, Math.min(84, Math.floor(Math.min(w / GRID_COLS, h / GRID_ROWS))));
       const cssW = cell * GRID_COLS;
       const cssH = cell * GRID_ROWS;
 
@@ -642,7 +700,7 @@ const PipeMania = () => {
         }
       }
 
-      renderBoard(ctx, cur, cellPx, hoverRef.current, now / 1000);
+      renderBoard(ctx, cur, cellPx, hoverRef.current, now / 1000, hintRef.current);
       raf = requestAnimationFrame(loop);
     };
 
@@ -682,6 +740,9 @@ const PipeMania = () => {
         } else if (key === 'f') {
           e.preventDefault();
           toggleFastForward();
+        } else if (key === 'h') {
+          e.preventDefault();
+          requestHint();
         }
       }
 
@@ -712,7 +773,7 @@ const PipeMania = () => {
       document.removeEventListener('visibilitychange', onVisibility);
       window.removeEventListener(ARCADE_PAUSE_EVENT, onPauseRequest);
     };
-  }, [handlePlaceAt, startLevel, startNewGame, toggleFastForward, togglePause]);
+  }, [handlePlaceAt, requestHint, startLevel, startNewGame, toggleFastForward, togglePause]);
 
   const cellFromPointer = (clientX: number, clientY: number) => {
     const canvas = canvasRef.current;
@@ -726,30 +787,28 @@ const PipeMania = () => {
 
   return (
     <div className={styles.game}>
-      <header className={styles.hud}>
-        <div className={styles.stats}>
-          <div><span>SCORE</span><strong>{score}</strong></div>
-          <div><span>LEVEL</span><strong>{level}</strong></div>
-          <div><span>FLOW</span><strong>{flowCount}/{targetLength}</strong></div>
-          <div><span>BEST</span><strong>{Math.max(best, score)}</strong></div>
-        </div>
-        <div className={styles.actions}>
-          <button
-            className={fastForward ? styles.fastActive : ''}
-            disabled={status !== 'playing'}
-            onClick={toggleFastForward}
-            title="Rush ooze 6x faster (+50/pipe) (F)"
-            type="button"
-          >
-            {fastForward ? 'FAST:ON' : 'FAST'}
-          </button>
-          <button disabled={status !== 'playing' && status !== 'paused'} onClick={togglePause} type="button">
-            {status === 'paused' ? 'RESUME' : 'PAUSE'}
-          </button>
-          <button onClick={startNewGame} type="button">NEW</button>
-          <button onClick={() => setMuted((v) => !v)} type="button">{muted ? 'SND:OFF' : 'SND:ON'}</button>
-        </div>
-      </header>
+      <GameHud
+        stats={[
+          { id: 'score', label: 'SCORE', value: score, priority: 1 },
+          { id: 'flow', label: 'FLOW', value: `${flowCount}/${targetLength}`, priority: 1 },
+          { id: 'level', label: 'LEVEL', value: level, priority: 2 },
+          { id: 'best', label: 'BEST', value: Math.max(best, score), priority: 3 },
+        ]}
+        primary={[
+          { id: 'hint', label: 'HINT', onClick: requestHint, disabled: status !== 'playing', shortcut: 'H' },
+          { id: 'fast', label: fastForward ? 'FAST: ON' : 'FAST', onClick: toggleFastForward, disabled: status !== 'playing', active: fastForward, shortcut: 'F' },
+        ]}
+        secondary={[
+          { id: 'pause', label: status === 'paused' ? 'RESUME' : 'PAUSE', onClick: togglePause, disabled: status !== 'playing' && status !== 'paused', shortcut: 'P' },
+          { id: 'new', label: 'NEW', onClick: startNewGame, shortcut: 'N' },
+          { id: 'sound', label: muted ? 'SOUND: OFF' : 'SOUND: ON', onClick: () => setMuted((v) => !v), shortcut: 'M' },
+        ]}
+        status={hintText
+          ? { message: hintText, tone: 'hint' }
+          : banner
+            ? { message: banner, tone: 'info' }
+            : null}
+      />
 
       <div className={styles.workspace}>
         <aside className={styles.queuePanel} aria-label="Upcoming pipes">
@@ -837,9 +896,6 @@ const PipeMania = () => {
         </div>
       </div>
 
-      <div className={styles.notice} role="status" aria-live="polite">
-        {banner}
-      </div>
     </div>
   );
 };

@@ -92,25 +92,6 @@
   color: var(--ink-bright);
 }
 
-.topBarTouch {
-  display: none;
-}
-
-.fullscreenBtn {
-  flex: 0 0 auto;
-  min-height: 30px;
-  padding: 0 0.6rem;
-  font-family: var(--mono);
-  font-size: 0.6rem;
-  font-weight: 700;
-  letter-spacing: 2px;
-  color: var(--accent);
-  background: transparent;
-  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
-  border-radius: 3px;
-  cursor: pointer;
-}
-
 /* ----- Page header ----- */
 .header {
   width: 100%;
@@ -592,47 +573,249 @@
   color: var(--ink-bright);
 }
 
-/* ----- Game shell (player page) ----- */
+/* ----- Game shell (player page): cabinet layout -----
+   Bar mode (default, phones/portrait): 40px top bar + drawer panel.
+   Rail mode (landscape, tall enough): permanent left panel, no bar. */
 .shell {
   width: 100%;
-  max-width: 1040px;
+  max-width: none;
   height: 100dvh;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
   margin: 0 auto;
-  padding: 0.55rem max(1.1rem, env(safe-area-inset-right, 0px)) 0.35rem max(1.1rem, env(safe-area-inset-left, 0px));
+  padding: 0 env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px);
   position: relative;
   z-index: 1;
 }
 
-.shell .topBar {
-  max-width: none;
+.bar {
+  grid-row: 1;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 10px;
+  border-bottom: 1px solid var(--line);
+  position: relative;
+  z-index: 2;
+  font-family: var(--mono);
 }
 
-/* Phones get every pixel; the desktop column would waste landscape width. */
-.shell[data-phone='landscape'],
-.shell[data-phone='portrait'] {
-  max-width: none;
+.barBack {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--ink-bright);
+  text-decoration: none;
+  width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  flex: 0 0 auto;
+}
+
+.barBack:hover {
+  color: var(--accent);
+  border-color: var(--line);
+}
+
+.barTitle {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  color: var(--ink-bright);
+  text-transform: uppercase;
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+
+@media (max-width: 899px) {
+  .barTitle {
+    display: none;
+  }
+}
+
+.barSlot {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+}
+
+.barIconBtn {
+  width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--ink-bright);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+
+.barIconBtn:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.showRail {
+  display: none;
+}
+
+.panelHost {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: min(320px, 88vw);
+  z-index: 50;
+  transform: translateX(-102%);
+  transition: transform 0.2s ease;
+}
+
+.panelHost[data-open] {
+  transform: none;
+}
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 49;
+  background: rgba(4, 8, 14, 0.55);
 }
 
 .gameArea {
-  flex: 1;
+  grid-row: 2;
   min-height: 0;
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding-bottom: 0.6rem;
+  padding: 6px 10px max(6px, env(safe-area-inset-bottom, 0px));
+  container-type: size;
+  container-name: play;
 }
 
-.gameDesc {
-  font-family: var(--mono);
-  font-size: 0.7rem;
-  color: var(--muted);
-  letter-spacing: 0.8px;
-  text-align: center;
-  margin: 0 0 0.55rem;
-  max-width: 680px;
-  line-height: 1.5;
+.toastSlot {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 6;
+}
+
+@media (max-height: 520px) and (orientation: landscape) {
+  .bar {
+    height: 34px;
+  }
+
+  .barIconBtn {
+    width: 26px;
+    height: 26px;
+  }
+}
+
+/* ----- Rail mode: tall/square games need less width, so the panel fits sooner ----- */
+@media (orientation: landscape) and (min-height: 560px) and (min-width: 900px) {
+  :global(html:not([data-arcade-layout='bar'])) .shell:is([data-shape='tall'], [data-shape='square']) {
+    grid-template-columns: clamp(232px, 19vw, 288px) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  :global(html:not([data-arcade-layout='bar'])) .shell:is([data-shape='tall'], [data-shape='square']) .bar {
+    display: none;
+  }
+
+  :global(html:not([data-arcade-layout='bar'])) .shell:is([data-shape='tall'], [data-shape='square']) .backdrop {
+    display: none;
+  }
+
+  :global(html:not([data-arcade-layout='bar'])) .shell:is([data-shape='tall'], [data-shape='square']) .panelHost {
+    position: static;
+    transform: none;
+    width: auto;
+    grid-column: 1;
+    grid-row: 1;
+    min-height: 0;
+  }
+
+  :global(html:not([data-arcade-layout='bar'])) .shell:is([data-shape='tall'], [data-shape='square']) .gameArea {
+    grid-column: 2;
+    grid-row: 1;
+    padding: 10px 14px;
+  }
+
+  :global(html:not([data-arcade-layout='bar'])) .shell:is([data-shape='tall'], [data-shape='square']) .toastSlot {
+    display: none;
+  }
+
+  :global(html[data-arcade-layout='bar']) .shell:is([data-shape='tall'], [data-shape='square']) .showRail {
+    display: inline-flex;
+  }
+}
+
+/* ----- Split cabinet: tall/square games on large landscape screens get
+   the arcade-cabinet frame: info left, board centre, live stats/actions right ----- */
+@media (orientation: landscape) and (min-height: 560px) and (min-width: 1280px) {
+  :global(html:not([data-arcade-layout='bar'])) .shell:is([data-shape='tall'], [data-shape='square']) {
+    grid-template-columns: clamp(232px, 19vw, 288px) minmax(0, 1fr) clamp(232px, 19vw, 288px);
+    grid-template-areas: "info play live";
+  }
+
+  :global(html:not([data-arcade-layout='bar'])) .shell:is([data-shape='tall'], [data-shape='square']) .panelHost {
+    display: contents;
+  }
+
+  :global(html:not([data-arcade-layout='bar'])) .shell:is([data-shape='tall'], [data-shape='square']) .gameArea {
+    grid-area: play;
+    grid-column: auto;
+    grid-row: auto;
+  }
+}
+
+/* ----- Rail mode: wide games only above 1200px so they never lose width ----- */
+@media (orientation: landscape) and (min-height: 560px) and (min-width: 1200px) {
+  :global(html:not([data-arcade-layout='bar'])) .shell[data-shape='wide'] {
+    grid-template-columns: clamp(232px, 19vw, 288px) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  :global(html:not([data-arcade-layout='bar'])) .shell[data-shape='wide'] .bar {
+    display: none;
+  }
+
+  :global(html:not([data-arcade-layout='bar'])) .shell[data-shape='wide'] .backdrop {
+    display: none;
+  }
+
+  :global(html:not([data-arcade-layout='bar'])) .shell[data-shape='wide'] .panelHost {
+    position: static;
+    transform: none;
+    width: auto;
+    grid-column: 1;
+    grid-row: 1;
+    min-height: 0;
+  }
+
+  :global(html:not([data-arcade-layout='bar'])) .shell[data-shape='wide'] .gameArea {
+    grid-column: 2;
+    grid-row: 1;
+    padding: 10px 14px;
+  }
+
+  :global(html:not([data-arcade-layout='bar'])) .shell[data-shape='wide'] .toastSlot {
+    display: none;
+  }
+
+  :global(html[data-arcade-layout='bar']) .shell[data-shape='wide'] .showRail {
+    display: inline-flex;
+  }
 }
 
 .loading {
@@ -827,32 +1010,12 @@
 
 /* Touch devices: touch hints instead of keyboard ones, no footer. */
 @media (pointer: coarse) {
-  .topBarControls {
-    display: none;
-  }
-
-  .topBarTouch {
-    display: inline;
-  }
-
   .footer {
     display: none;
-  }
-
-  .gameArea {
-    padding-bottom: env(safe-area-inset-bottom, 0px);
   }
 }
 
 @media (max-width: 720px) {
-  .shell {
-    padding: 0.35rem max(0.5rem, env(safe-area-inset-right, 0px)) 0 max(0.5rem, env(safe-area-inset-left, 0px));
-  }
-
-  .gameDesc {
-    display: none;
-  }
-
   .topBar {
     min-height: 40px;
     gap: 0.6rem;
@@ -872,23 +1035,9 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
-
-  .topBarControls,
-  .topBarTouch {
-    display: none !important;
-  }
-
-  .gameArea {
-    padding: 0 0.2rem max(0.35rem, env(safe-area-inset-bottom, 0px));
-  }
 }
 
 @media (max-height: 520px) and (orientation: landscape) {
-  .shell {
-    gap: 0.2rem;
-    padding: 0.25rem max(0.6rem, env(safe-area-inset-right, 0px)) 0 max(0.6rem, env(safe-area-inset-left, 0px));
-  }
-
   .topBar {
     padding: 0.2rem 0.25rem 0.3rem;
     margin-bottom: 0.1rem;
@@ -900,23 +1049,6 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-  }
-
-  .topBarControls,
-  .topBarTouch {
-    display: none !important;
-  }
-
-  .fullscreenBtn {
-    min-height: 28px;
-  }
-
-  .gameDesc {
-    display: none;
-  }
-
-  .gameArea {
-    padding: 0 0.2rem max(0.2rem, env(safe-area-inset-bottom, 0px));
   }
 
   .footer {

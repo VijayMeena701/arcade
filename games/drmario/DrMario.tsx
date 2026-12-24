@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ARCADE_PAUSE_EVENT, bindGridGestures } from '@/components/arcade/mobile';
+import { GameHud } from '@/components/arcade/hud';
+import { describeDrMarioHint, findBestCapsulePlacement, type DrMarioHint } from './logic';
 import styles from './DrMario.module.css';
 
 type Status = 'ready' | 'playing' | 'paused' | 'over';
@@ -40,6 +42,7 @@ interface G {
   particles: { x: number; y: number; vx: number; vy: number; life: number; color: string }[];
   popups: { x: number; y: number; text: string; life: number; color: string }[];
   animT: number;
+  pieceSeq: number;
 }
 
 type Api = {
@@ -51,7 +54,10 @@ type Api = {
   rotate: () => void;
   softDrop: (down: boolean) => void;
   hardDrop: () => void;
+  hint: () => void;
 };
+
+type ActiveHint = DrMarioHint & { pieceId: number };
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
@@ -72,6 +78,7 @@ const DrMario = () => {
   const bestRef = useRef(best);
   const audioRef = useRef<AudioContext | null>(null);
   const apiRef = useRef<Partial<Api>>({});
+  const hintRef = useRef<ActiveHint | null>(null);
 
   const g = useRef<G>({
     W: 0, H: 0, u: 1,
@@ -83,6 +90,7 @@ const DrMario = () => {
     moveDir: 0, dasTimer: 0, arrTimer: 0,
     softDrop: false,
     particles: [], popups: [], animT: 0,
+    pieceSeq: 0,
   });
 
   // ---------- audio ----------
@@ -142,6 +150,7 @@ const DrMario = () => {
         if (collides(p)) { gameOver(); return; }
       }
       G.piece = p;
+      G.pieceSeq += 1;
       G.grounded = false;
       G.lockTimer = 0;
     };
@@ -396,6 +405,21 @@ const DrMario = () => {
       }
     };
 
+    const requestHint = () => {
+      if (statusRef.current !== 'playing') return;
+      const p = G.piece;
+      if (!p) return;
+      const gridCopy = G.grid.map((row) => row.map((cell) => (cell ? { ...cell } : null)));
+      const best = findBestCapsulePlacement(gridCopy, { ...p });
+      if (!best) {
+        hintRef.current = null;
+        popup(G.W / 2, G.H * 0.4, 'NO SAFE PLACEMENT!', '#ff6b6b');
+        return;
+      }
+      hintRef.current = { ...best, pieceId: G.pieceSeq };
+      playTone(700, 1000, 0.08, 'triangle', 0.04);
+    };
+
     apiRef.current = {
       start: startGame,
       pause: togglePause,
@@ -405,6 +429,7 @@ const DrMario = () => {
       rotate,
       softDrop: (down) => { G.softDrop = down; },
       hardDrop,
+      hint: requestHint,
     };
 
     const cellX = (c: number) => G.bottleX + c * G.cellW + G.cellW / 2;
@@ -579,6 +604,45 @@ const DrMario = () => {
         }
       }
 
+      // Hint overlay: pulsing target cells + live directive pill
+      const hint = hintRef.current;
+      if (hint && p && hint.pieceId === G.pieceSeq && statusRef.current === 'playing') {
+        const pulse = 0.42 + 0.3 * Math.sin(G.animT * 7);
+        for (const [hx, hy] of hint.cells) {
+          if (hy < 0) continue;
+          drawCell(hx, hy, p.color, false, pulse);
+          const cxp = cellX(hx);
+          const cyp = cellY(hy);
+          const s = G.cellW * 0.92;
+          ctx.strokeStyle = '#5ce1e6';
+          ctx.lineWidth = 2;
+          ctx.globalAlpha = 0.9;
+          ctx.strokeRect(cxp - s / 2, cyp - s / 2, s, s);
+          ctx.globalAlpha = 1;
+        }
+
+        const directive = describeDrMarioHint(hint, p.rot, p.x);
+        ctx.font = `700 ${Math.max(10, u * 0.016)}px ui-monospace, monospace`;
+        const label = `HINT: ${directive}`;
+        const tw = ctx.measureText(label).width;
+        const pillW = tw + 16;
+        const pillH = Math.max(18, u * 0.026);
+        const centerX = G.bottleX + (COLS * G.cellW) / 2;
+        const pillX = centerX - pillW / 2;
+        const pillY = G.bottleY + 4;
+        ctx.fillStyle = 'rgba(8, 17, 32, 0.85)';
+        ctx.fillRect(pillX, pillY, pillW, pillH);
+        ctx.strokeStyle = '#5ce1e6';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(pillX + 0.5, pillY + 0.5, pillW - 1, pillH - 1);
+        ctx.fillStyle = '#5ce1e6';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(label, centerX, pillY + pillH / 2 + 1);
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'alphabetic';
+      }
+
       // particles
       for (const pt of G.particles) {
         ctx.globalAlpha = clamp(pt.life * 2, 0, 1);
@@ -620,6 +684,8 @@ const DrMario = () => {
           if (statusRef.current === 'paused') togglePause();
           else { apiRef.current.hardDrop?.(); if (statusRef.current === 'ready' || statusRef.current === 'over') startGame(); }
           break;
+        case 'h': case 'H':
+          apiRef.current.hint?.(); break;
         case 'p': case 'P': case 'Escape':
           if (statusRef.current === 'playing' || statusRef.current === 'paused') togglePause();
           break;
@@ -733,17 +799,20 @@ const DrMario = () => {
 
   return (
     <>
-      <div className={styles.hud}>
-        <div className={styles.stat}><span>Score</span><strong>{score}</strong></div>
-        <div className={styles.stat}><span>Hi-Score</span><strong>{Math.max(best, score)}</strong></div>
-        <div className={styles.stat}><span>Level</span><strong>{level}</strong></div>
-        <div className={styles.hudButtons}>
-          <button className={styles.soundBtn} onClick={() => apiRef.current.pause?.()} disabled={status === 'ready' || status === 'over'}>
-            {status === 'paused' ? '[RESUME]' : '[PAUSE]'}
-          </button>
-          <button className={styles.soundBtn} onClick={() => apiRef.current.mute?.()}>[SND:{muted ? 'OFF' : 'ON'}]</button>
-        </div>
-      </div>
+      <GameHud
+        stats={[
+          { id: 'score', label: 'SCORE', value: score, priority: 1 },
+          { id: 'level', label: 'LEVEL', value: level, priority: 1 },
+          { id: 'hiscore', label: 'HI-SCORE', value: Math.max(best, score), priority: 2 },
+        ]}
+        primary={[
+          { id: 'hint', label: 'HINT', onClick: () => apiRef.current.hint?.(), disabled: status !== 'playing', shortcut: 'H' },
+          { id: 'pause', label: status === 'paused' ? 'RESUME' : 'PAUSE', onClick: () => apiRef.current.pause?.(), disabled: status === 'ready' || status === 'over', shortcut: 'P' },
+        ]}
+        secondary={[
+          { id: 'sound', label: muted ? 'SOUND: OFF' : 'SOUND: ON', onClick: () => apiRef.current.mute?.(), shortcut: 'M' },
+        ]}
+      />
 
       <div className={styles.wrap} ref={wrapRef}>
         <canvas ref={canvasRef} className={styles.canvas} />
@@ -753,7 +822,7 @@ const DrMario = () => {
               <>
                 <div className={styles.overlayTitle}>DR. MARIO</div>
                 <div className={styles.overlaySub}>Match 4 in a row or column to clear</div>
-                <div className={styles.overlayHint}>←→ MOVE · ↑ ROTATE · ↓ SOFT DROP · SPACE HARD DROP</div>
+                <div className={styles.overlayHint}>←→ MOVE · ↑ ROTATE · ↓ SOFT DROP · SPACE HARD DROP · H HINT</div>
                 <div className={styles.touchHint}>Tap to rotate · drag to move · flick down to drop</div>
                 <button className={styles.actionBtn} onClick={() => apiRef.current.start?.()}>Start</button>
               </>

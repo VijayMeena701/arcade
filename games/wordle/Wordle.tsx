@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import { WORD_SET, WORDS, evaluateGuess, suggestWordleGuess, type TileMark } from './logic';
 import styles from './Wordle.module.css';
+import { GameHud } from '@/components/arcade/hud';
 
-type TileMark = 'correct' | 'present' | 'absent';
 type RoundStatus = 'playing' | 'won' | 'lost';
 
 interface WordleStats {
@@ -23,54 +24,13 @@ interface WordleState {
 type WordleAction =
   | { type: 'letter'; value: string }
   | { type: 'backspace' }
+  | { type: 'fill'; value: string }
   | { type: 'submit' }
   | { type: 'new-puzzle'; answer: string };
 
 const SAVE_KEY = 'arcade-wordle-save-v1';
 const SAVE_VERSION = 1;
 const MAX_GUESSES = 6;
-
-const WORD_BANK = `
-about above abuse actor acute adapt adept admit adopt adult after again agent agree ahead
-alarm album alert alley allow alone along alter amend among angel anger angle angry ankle
-apart apple apply arena argue arise armor aroma array aside asset audio audit avoid awake
-award aware awful bacon badge badly baker basic basis beach began begin being below bench
-berry birth black blame blank blind block blood bloom board boast bonus booth bound brain
-brand brave bread break breed brick bride brief bring broad broke brown brush build built
-bunch buyer cable candy carry catch cause chain chair charm chart chase cheap check cheer
-chess chest chief child chill choir civil claim class clean clear clerk click cliff climb
-clock close cloud coach coast coral count court cover craft crash cream crime crisp cross
-crowd crown crude cruel curve cycle daily dance dated dealt death debut delay depth devil
-diary dirty doubt dozen draft drama drawn dream dress drill drink drive eager early earth
-eight elite empty enemy enjoy enter entry equal error essay event every exact exist extra
-faith false fancy fault favor feast fence fever fiber field fifth fifty fight final first
-flame flash fleet floor focus force forge forth found frame fresh front fruit funny giant
-given glass globe glory going grace grade grain grand grant grape grass great green greet
-grief grind gross group grown guard guess guest guide habit happy harsh heart heavy hence
-hobby honey honor horse hotel house human humor ideal image imply index inner input issue
-ivory jolly joint judge juice known label labor large laser later laugh layer learn lease
-least leave legal lemon level light limit local logic loose lucky lunch magic major maker
-march match maybe mayor media metal might minor model money month moral motor mount mouse
-mouth movie music naive nerve never night noble noise north noted novel nurse occur ocean
-offer often order other ought outer owner paint panel panic paper party peace phase phone
-photo piano piece pilot pitch place plain plane plant plate point pound power press price
-pride prime print prior prize proof proud prove queen quick quiet quite radio raise range
-rapid ratio reach ready refer relax reply right rival river rocky rough round route royal
-ruler rural scale scene scope score sense serve seven shade shake shape share sharp sheep
-sheet shelf shell shift shine shirt shock shoot shore short shown sight since skill sleep
-slice slide small smart smile smoke solid solve sorry sound south space speak speed spend
-spent split sport stage stain stand start state steam steel stick still stock stone store
-story strip study stuff style sugar suite super sweet table taken taste teach teeth thank
-theme there these thick thing think third those three throw tight tired title today topic
-total touch tough tower track trade trail train treat trend trial trust truth twice under
-union unity until upper upset urban usage usual valid value video visit vital voice waste
-watch water wheel whale wheat where which while white whole whose woman women world worry
-worse worst worth would write wrong wrote young youth adieu arose crane crate irate
-slate stare trace tears soare cigar rebut sissy eerie erase roars
-`;
-
-const WORDS = WORD_BANK.trim().split(/\s+/);
-const WORD_SET = new Set(WORDS);
 
 const emptyStats = (): WordleStats => ({
   played: 0,
@@ -115,29 +75,6 @@ const newRound = (stats = emptyStats(), previousAnswer?: string): WordleState =>
   status: 'playing',
   stats,
 });
-
-const evaluateGuess = (answer: string, guess: string): TileMark[] => {
-  const marks: TileMark[] = Array(5).fill('absent');
-  const remaining = new Map<string, number>();
-
-  for (let index = 0; index < 5; index++) {
-    if (guess[index] === answer[index]) {
-      marks[index] = 'correct';
-    } else {
-      remaining.set(answer[index], (remaining.get(answer[index]) ?? 0) + 1);
-    }
-  }
-
-  for (let index = 0; index < 5; index++) {
-    if (marks[index] === 'correct') continue;
-    const available = remaining.get(guess[index]) ?? 0;
-    if (available > 0) {
-      marks[index] = 'present';
-      remaining.set(guess[index], available - 1);
-    }
-  }
-  return marks;
-};
 
 const loadGame = (): WordleState => {
   const fallback = newRound();
@@ -207,6 +144,9 @@ const reducer = (state: WordleState, action: WordleAction): WordleState => {
       return { ...state, currentGuess: state.currentGuess + action.value };
     case 'backspace':
       return { ...state, currentGuess: state.currentGuess.slice(0, -1) };
+    case 'fill':
+      if (!/^[a-z]{1,5}$/.test(action.value)) return state;
+      return { ...state, currentGuess: action.value };
     case 'submit': {
       if (state.currentGuess.length !== 5 || !WORD_SET.has(state.currentGuess)) return state;
       const guesses = [...state.guesses, state.currentGuess];
@@ -270,6 +210,32 @@ const Wordle = () => {
     if (toastTimer.current !== null) window.clearTimeout(toastTimer.current);
     toastTimer.current = window.setTimeout(() => setToast(''), 1500);
   }, []);
+
+  const showToast = useCallback((message: string, duration = 2600) => {
+    setToast(message);
+    if (toastTimer.current !== null) window.clearTimeout(toastTimer.current);
+    toastTimer.current = window.setTimeout(() => setToast(''), duration);
+  }, []);
+
+  const requestHint = useCallback(() => {
+    if (game.status !== 'playing') return;
+    const history = game.guesses.map((guess) => ({
+      guess,
+      marks: evaluateGuess(game.answer, guess),
+    }));
+    const hint = suggestWordleGuess(WORDS, history);
+    if (!hint) {
+      showToast('NO HINT AVAILABLE');
+      return;
+    }
+    dispatch({ type: 'fill', value: hint.word });
+    showToast(
+      hint.remaining <= 1
+        ? `HINT: ${hint.word.toUpperCase()} IS THE ONLY WORD THAT FITS`
+        : `HINT: TRY ${hint.word.toUpperCase()} — ${hint.remaining} WORDS STILL FIT`,
+      3200,
+    );
+  }, [game.answer, game.guesses, game.status, showToast]);
 
   const submitGuess = useCallback(() => {
     if (game.status !== 'playing') return;
@@ -347,20 +313,23 @@ const Wordle = () => {
 
   return (
     <div className={styles.game}>
-      <header className={styles.header}>
-        <div className={styles.wordmark}>
-          <span className={styles.kicker}>WORD GRID / 05</span>
-          <h2>WORDLE</h2>
-        </div>
-        <button
-          className={styles.statsButton}
-          type="button"
-          aria-label="Open statistics"
-          onClick={() => setStatsOpen(true)}
-        >
-          STATS <span>{game.stats.played}</span>
-        </button>
-      </header>
+      <GameHud
+        stats={[
+          { id: 'streak', label: 'STREAK', value: game.stats.currentStreak, priority: 1 },
+          { id: 'winrate', label: 'WIN %', value: `${winRate}%`, priority: 2 },
+          { id: 'played', label: 'PLAYED', value: game.stats.played, priority: 3 },
+        ]}
+        primary={[
+          { id: 'hint', label: 'HINT', onClick: requestHint, disabled: game.status !== 'playing' },
+        ]}
+        secondary={[
+          { id: 'stats', label: 'STATS', onClick: () => setStatsOpen(true) },
+          ...(game.status !== 'playing'
+            ? [{ id: 'next', label: 'NEXT WORD', onClick: startNextPuzzle }]
+            : []),
+        ]}
+        status={toast ? { message: toast, tone: 'info' } : null}
+      />
 
       {game.status !== 'playing' && (
         <div className={`${styles.resultBanner} ${game.status === 'won' ? styles.resultWin : styles.resultLoss}`} role="status">
@@ -413,8 +382,6 @@ const Wordle = () => {
         </div>
       </div>
 
-      <div className={styles.toast} role="status" aria-live="polite">{toast}</div>
-
       <div className={styles.keyboard} aria-label="On-screen keyboard">
         {KEY_ROWS.map((row, rowIndex) => (
           <div className={styles.keyRow} key={row}>
@@ -458,12 +425,6 @@ const Wordle = () => {
           </div>
         ))}
       </div>
-
-      <footer className={styles.footer}>
-        <span>6 TRIES</span>
-        <span>GREEN = RIGHT PLACE</span>
-        <span>GOLD = WRONG PLACE</span>
-      </footer>
 
       {statsOpen && (
         <div className={styles.modalBackdrop} onClick={() => setStatsOpen(false)}>

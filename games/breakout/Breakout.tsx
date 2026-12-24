@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ARCADE_PAUSE_EVENT } from '@/components/arcade/mobile';
+import { GameHud } from '@/components/arcade/hud';
 import styles from './Breakout.module.css';
 
 type Status = 'ready' | 'playing' | 'paused' | 'over';
@@ -596,16 +597,20 @@ const Breakout = () => {
 
   return (
     <>
-      <div className={styles.hud}>
-        <div className={styles.stat}><span>Score</span><strong>{score}</strong></div>
-        <div className={styles.stat}><span>Level</span><strong>{level}</strong></div>
-        <div className={styles.stat}><span>Lives</span><strong>{lives}</strong></div>
-        <div className={styles.stat}><span>Best</span><strong>{Math.max(best, score)}</strong></div>
-        <button className={styles.soundBtn} onClick={() => apiRef.current.pause?.()} disabled={status === 'ready' || status === 'over'}>
-          {status === 'paused' ? '[RESUME]' : '[PAUSE]'}
-        </button>
-        <button className={styles.soundBtn} onClick={() => apiRef.current.mute?.()}>[SND:{muted ? 'OFF' : 'ON'}]</button>
-      </div>
+      <GameHud
+        stats={[
+          { id: 'score', label: 'SCORE', value: score, priority: 1 },
+          { id: 'lives', label: 'LIVES', value: lives, priority: 1 },
+          { id: 'level', label: 'LEVEL', value: level, priority: 2 },
+          { id: 'best', label: 'BEST', value: Math.max(best, score), priority: 2 },
+        ]}
+        primary={[
+          { id: 'pause', label: status === 'paused' ? 'RESUME' : 'PAUSE', onClick: () => apiRef.current.pause?.(), disabled: status === 'ready' || status === 'over', shortcut: 'P' },
+        ]}
+        secondary={[
+          { id: 'sound', label: muted ? 'SOUND: OFF' : 'SOUND: ON', onClick: () => apiRef.current.mute?.(), shortcut: 'M' },
+        ]}
+      />
 
       <div className={styles.wrap} ref={wrapRef}>
         <canvas ref={canvasRef} className={styles.canvas} />

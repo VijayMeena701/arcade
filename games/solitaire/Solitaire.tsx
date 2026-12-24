@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { onArcadePause } from '@/components/arcade/mobile';
+import { GameHud } from '@/components/arcade/hud';
 import styles from './Solitaire.module.css';
 
 type Status = 'ready' | 'playing' | 'paused' | 'won';
@@ -773,40 +774,23 @@ const Solitaire = () => {
 
   return (
     <>
-      <div className={styles.hud}>
-        <div className={styles.hudStats}>
-          <div className={styles.stat}><span>Score</span><strong>{game.score}</strong></div>
-          <div className={styles.stat}><span>Moves</span><strong>{game.moves}</strong></div>
-          <div className={styles.stat}><span>Time</span><strong>{fmtTime(elapsedSec)}</strong></div>
-          <div className={styles.stat}><span>Hi</span><strong>{best}</strong></div>
-        </div>
-        <div className={styles.hudActions}>
-          <button
-            className={`${styles.hudBtn} ${canAutoComplete ? styles.hudBtnAccent : ''}`}
-            disabled={!canAutoComplete}
-            onClick={() => setAutoCompleting(true)}
-            title="Auto-complete when all cards are uncovered"
-          >
-            [AUTO]
-          </button>
-          <button
-            className={styles.hudBtn}
-            onClick={() => setDrawCount((d) => (d === 1 ? 3 : 1))}
-            title="Toggle draw 1 or draw 3"
-          >
-            [DRAW:{drawCount}]
-          </button>
-          <button
-            className={styles.hudBtn}
-            onClick={handleUndo}
-            disabled={history.length === 0 || status !== 'playing' || autoCompleting}
-          >
-            [UNDO]
-          </button>
-          <button className={styles.hudBtn} onClick={startNewGame}>[NEW]</button>
-          <button className={styles.hudBtn} onClick={toggleMute}>[SND:{muted ? 'OFF' : 'ON'}]</button>
-        </div>
-      </div>
+      <GameHud
+        stats={[
+          { id: 'score', label: 'SCORE', value: game.score, priority: 1 },
+          { id: 'time', label: 'TIME', value: fmtTime(elapsedSec), priority: 1 },
+          { id: 'moves', label: 'MOVES', value: game.moves, priority: 2 },
+          { id: 'hi', label: 'HI', value: best, priority: 3 },
+        ]}
+        primary={[
+          { id: 'undo', label: 'UNDO', onClick: handleUndo, disabled: history.length === 0 || status !== 'playing' || autoCompleting, shortcut: 'Z' },
+          { id: 'auto', label: 'AUTO', onClick: () => setAutoCompleting(true), disabled: !canAutoComplete, shortcut: 'A' },
+        ]}
+        secondary={[
+          { id: 'draw', label: `DRAW: ${drawCount}`, onClick: () => setDrawCount((d) => (d === 1 ? 3 : 1)) },
+          { id: 'new', label: 'NEW', onClick: startNewGame, shortcut: 'N' },
+          { id: 'sound', label: muted ? 'SOUND: OFF' : 'SOUND: ON', onClick: toggleMute, shortcut: 'M' },
+        ]}
+      />
 
       <div
         ref={wrapRef}

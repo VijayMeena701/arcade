@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ARCADE_PAUSE_EVENT, bindSplitControls } from '@/components/arcade/mobile';
+import { GameHud } from '@/components/arcade/hud';
 import pad from '@/components/arcade/TouchPad.module.css';
 import styles from './Racer.module.css';
 
@@ -959,20 +960,22 @@ const Racer = () => {
 
   return (
     <>
-      <div className={styles.hud}>
-        <div className={styles.stat}><span>Pos</span><strong>{position}/{AI_COUNT + 1}</strong></div>
-        <div className={styles.stat}><span>Lap</span><strong>{Math.min(lap, LAPS)}/{LAPS}</strong></div>
-        <div className={styles.stat}><span>Time</span><strong>{fmtTime(result ? result.timeMs : timeMs)}</strong></div>
-        <div className={styles.stat}><span>Track</span><strong>{level}/3</strong></div>
-        <div className={styles.stat}><span>Score</span><strong>{totalScore}</strong></div>
-        <div className={styles.stat}><span>Hi</span><strong>{best}</strong></div>
-        <div className={styles.hudButtons}>
-          <button className={styles.soundBtn} onClick={() => apiRef.current.pause?.()} disabled={status !== 'playing' && status !== 'paused'}>
-            {status === 'paused' ? '[RESUME]' : '[PAUSE]'}
-          </button>
-          <button className={styles.soundBtn} onClick={() => apiRef.current.mute?.()}>[SND:{muted ? 'OFF' : 'ON'}]</button>
-        </div>
-      </div>
+      <GameHud
+        stats={[
+          { id: 'pos', label: 'POS', value: `${position}/${AI_COUNT + 1}`, priority: 1 },
+          { id: 'lap', label: 'LAP', value: `${Math.min(lap, LAPS)}/${LAPS}`, priority: 1 },
+          { id: 'time', label: 'TIME', value: fmtTime(result ? result.timeMs : timeMs), priority: 2 },
+          { id: 'score', label: 'SCORE', value: totalScore, priority: 2 },
+          { id: 'track', label: 'TRACK', value: `${level}/3`, priority: 3 },
+          { id: 'hi', label: 'HI', value: best, priority: 3 },
+        ]}
+        primary={[
+          { id: 'pause', label: status === 'paused' ? 'RESUME' : 'PAUSE', onClick: () => apiRef.current.pause?.(), disabled: status !== 'playing' && status !== 'paused', shortcut: 'P' },
+        ]}
+        secondary={[
+          { id: 'sound', label: muted ? 'SOUND: OFF' : 'SOUND: ON', onClick: () => apiRef.current.mute?.(), shortcut: 'M' },
+        ]}
+      />
 
       <div className={styles.wrap} ref={wrapRef}>
         <canvas ref={canvasRef} className={styles.canvas} />

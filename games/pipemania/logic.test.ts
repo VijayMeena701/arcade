@@ -78,3 +78,120 @@ test('spilling before targetLength triggers game over cleanly', () => {
   assert.equal(state.levelCleared, false);
   assert.ok(state.spillAt);
 });
+
+/** Deterministic empty-board state with the valve at (3,1) flowing east. */
+const controlledState = (): pm.PipeManiaState => {
+  const state = pm.createLevelState(1, 0, () => 0.5);
+  for (let r = 0; r < state.rows; r++) {
+    for (let c = 0; c < state.cols; c++) state.grid[r][c] = { kind: 'empty' };
+  }
+  state.graceTimer = 0;
+  state.grid[3][1] = { kind: 'start', startDir: 'E' };
+  state.activeFlow = { row: 3, col: 1, entryDir: 'W', exitDir: 'E', progress: 0, axis: 'main' };
+  return state;
+};
+
+test('traceFlowPath follows connected pipes to the first empty frontier', () => {
+  const state = controlledState();
+  state.grid[3][2] = { kind: 'pipe', pipe: 'horiz' };
+  state.grid[3][3] = { kind: 'pipe', pipe: 'sw' }; // enter W, exit S -> down col 3
+  state.grid[4][3] = { kind: 'pipe', pipe: 'vert' }; // enter N, exit S
+  const trace = pm.traceFlowPath(state);
+  assert.ok(trace);
+  assert.equal(trace.kind, 'open');
+  assert.equal(trace.connectedAhead, 3);
+  assert.equal(trace.frontierRow, 5);
+  assert.equal(trace.frontierCol, 3);
+  assert.equal(trace.needEntry, 'N');
+  assert.equal(trace.travelDir, 'S');
+});
+
+test('traceFlowPath flags mismatched pipes as blocked-pipe frontiers', () => {
+  const state = controlledState();
+  state.grid[3][2] = { kind: 'pipe', pipe: 'vert' }; // eastward flow cannot enter a N/S pipe
+  const trace = pm.traceFlowPath(state);
+  assert.ok(trace);
+  assert.equal(trace.kind, 'blocked-pipe');
+  assert.equal(trace.frontierRow, 3);
+  assert.equal(trace.frontierCol, 2);
+  assert.equal(trace.needEntry, 'W');
+});
+
+test('hint engine directs placement at the frontier when the head pipe connects', () => {
+  const state = controlledState();
+  state.grid[3][2] = { kind: 'pipe', pipe: 'horiz' };
+  state.queue = ['horiz', 'vert', 'ne', 'sw', 'cross'];
+  const hint = pm.findPipeManiaHint(state);
+  assert.ok(hint);
+  assert.equal(hint.action, 'place');
+  assert.equal(hint.row, 3);
+  assert.equal(hint.col, 3);
+  assert.match(hint.reason, /EXTENDS THE FLOW/);
+});
+
+test('hint engine flags blocking pipes for replacement', () => {
+  const state = controlledState();
+  state.grid[3][2] = { kind: 'pipe', pipe: 'vert' }; // wrong orientation, unfilled
+  state.queue = ['horiz', 'vert', 'ne', 'sw', 'cross'];
+  const hint = pm.findPipeManiaHint(state);
+  assert.ok(hint);
+  assert.equal(hint.action, 'replace');
+  assert.equal(hint.row, 3);
+  assert.equal(hint.col, 2);
+  assert.match(hint.reason, /BLOCKS THE FLOW/);
+});
+
+test('hint engine pre-builds the perpendicular turn when head pipe cannot connect', () => {
+  const state = controlledState();
+  // frontier is (3,2) needing W entry; vert cannot connect straight,
+  // but it CAN serve a north/south turn once a connector elbow arrives
+  state.queue = ['vert', 'horiz', 'ne', 'sw', 'cross'];
+  const hint = pm.findPipeManiaHint(state);
+  assert.ok(hint);
+  assert.equal(hint.action, 'prepare');
+  assert.equal(hint.row, 4); // south neighbor of the frontier (tie-breaks south)
+  assert.equal(hint.col, 2);
+  assert.match(hint.reason, /PRE-BUILD THE S TURN/);
+  assert.match(hint.reason, /CONNECTOR ARRIVES IN 2/);
+});
+
+test('hint engine falls back to save-the-cell when nothing fits anywhere', () => {
+  const state = controlledState();
+  // elbow 'ne' has no W port (frontier entry) and no perpendicular fit south/north:
+  // south neighbor entry N -> 'ne' accepts N! so use a pipe with zero fits: none exist
+  // among the 7 kinds for perpendiculars — instead block the perpendicular cells.
+  state.grid[4][2] = { kind: 'wall' };
+  state.grid[2][2] = { kind: 'wall' };
+  state.queue = ['vert', 'horiz', 'ne', 'sw', 'cross'];
+  const hint = pm.findPipeManiaHint(state);
+  assert.ok(hint);
+  assert.equal(hint.action, 'prepare');
+  assert.equal(hint.row, 3);
+  assert.equal(hint.col, 2);
+  assert.match(hint.reason, /SAVE ROW 4 COL 3 FOR A PIPE OPEN TO W/);
+});
+
+test('elbow turns redirect the trace and hint target', () => {
+  const state = controlledState();
+  state.grid[3][2] = { kind: 'pipe', pipe: 'sw' }; // eastward flow turns south
+  state.queue = ['vert', 'horiz', 'ne', 'sw', 'cross'];
+  const hint = pm.findPipeManiaHint(state);
+  assert.ok(hint);
+  assert.equal(hint.action, 'place'); // vert accepts entry N at (4,2)
+  assert.equal(hint.row, 4);
+  assert.equal(hint.col, 2);
+});
+
+test('sealed pipelines and finished games produce info hints or null', () => {
+  const state = controlledState();
+  // straight east run off the grid edge
+  for (let c = 2; c < state.cols; c++) state.grid[3][c] = { kind: 'pipe', pipe: 'horiz' };
+  state.queue = ['horiz', 'vert', 'ne', 'sw', 'cross'];
+  const hint = pm.findPipeManiaHint(state);
+  assert.ok(hint);
+  assert.equal(hint.action, 'info');
+  assert.match(hint.reason, /PATH SEALED/);
+
+  state.over = true;
+  assert.equal(pm.findPipeManiaHint(state), null);
+});

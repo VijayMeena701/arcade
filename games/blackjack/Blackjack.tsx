@@ -40,6 +40,7 @@ import {
   type Suit,
 } from './logic';
 import styles from './Blackjack.module.css';
+import { GameHud } from '@/components/arcade/hud';
 
 type ModalKind = 'none' | 'rules' | 'stats';
 
@@ -646,36 +647,30 @@ const Blackjack = () => {
         '--card-overlap': `${layout.overlap}px`,
       } as React.CSSProperties}
     >
-      <header className={styles.hud}>
-        <div className={styles.stats}>
-          <div><span>BANK</span><strong>{formatMoney(game.bankroll)}</strong></div>
-          <div><span>BET</span><strong>{formatMoney(activeBetDisplay)}</strong></div>
-          <div><span>BEST</span><strong>{formatMoney(best)}</strong></div>
-          <div><span>SHOE</span><strong>{game.shoe.length}/{TOTAL_SHOE_CARDS}</strong></div>
-          {game.rules.showCount && (
-            <div>
-              <span>COUNT</span>
-              <strong>{game.runningCount >= 0 ? `+${game.runningCount}` : game.runningCount} ({tc >= 0 ? `+${tc}` : tc})</strong>
-            </div>
-          )}
-        </div>
-
-        <div className={styles.hudActions}>
-          <button
-            disabled={game.phase !== 'player' && game.phase !== 'insurance'}
-            onClick={onHint}
-            title="Show optimal Basic Strategy play (Q)"
-            type="button"
-          >
-            HINT
-          </button>
-          <button onClick={() => setModal(modal === 'rules' ? 'none' : 'rules')} type="button">RULES</button>
-          <button onClick={() => setModal(modal === 'stats' ? 'none' : 'stats')} type="button">STATS</button>
-          <button onClick={() => setMuted((m) => !m)} type="button">
-            {muted ? 'SND:OFF' : 'SND:ON'}
-          </button>
-        </div>
-      </header>
+      <GameHud
+        stats={[
+          { id: 'bank', label: 'BANK', value: formatMoney(game.bankroll), priority: 1 },
+          { id: 'bet', label: 'BET', value: formatMoney(activeBetDisplay), priority: 1 },
+          { id: 'best', label: 'BEST', value: formatMoney(best), priority: 3 },
+          { id: 'shoe', label: 'SHOE', value: `${game.shoe.length}/${TOTAL_SHOE_CARDS}`, priority: 3 },
+          ...(game.rules.showCount
+            ? [{
+                id: 'count',
+                label: 'COUNT',
+                value: `${game.runningCount >= 0 ? `+${game.runningCount}` : game.runningCount} (${tc >= 0 ? `+${tc}` : tc})`,
+                priority: 3 as const,
+              }]
+            : []),
+        ]}
+        primary={[
+          { id: 'hint', label: 'HINT', onClick: onHint, disabled: game.phase !== 'player' && game.phase !== 'insurance', shortcut: 'Q' },
+        ]}
+        secondary={[
+          { id: 'rules', label: 'RULES', onClick: () => setModal(modal === 'rules' ? 'none' : 'rules'), active: modal === 'rules' },
+          { id: 'stats', label: 'STATS', onClick: () => setModal(modal === 'stats' ? 'none' : 'stats'), active: modal === 'stats' },
+          { id: 'sound', label: muted ? 'SOUND: OFF' : 'SOUND: ON', onClick: () => setMuted((m) => !m) },
+        ]}
+      />
 
       <div className={styles.table} ref={tableRef}>
         <div className={styles.shoeCorner} aria-label={`Shoe: ${game.shoe.length} cards remaining`}>

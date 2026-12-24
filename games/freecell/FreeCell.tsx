@@ -1,13 +1,12 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ARCADE_PAUSE_EVENT } from '@/components/arcade/mobile';
+import { GameHud } from '@/components/arcade/hud';
 import {
   applyMove,
   buildSolutionMap,
   canMove,
   cloneGame,
   collectSafeFoundationMoves,
-  countEmptyColumns,
-  countEmptyFreeCells,
   dealSolvableGame,
   findFoundationDestination,
   findHintMoves,
@@ -1244,8 +1243,6 @@ const FreeCell = () => {
     ? (hint.total > 1 ? `Hint ${hint.index + 1}/${hint.total}: ${hint.move.reason}` : `Hint: ${hint.move.reason}`)
     : '';
   const finalWinBonus = isGameWon(game) ? Math.max(0, game.score - TOTAL_CARDS * 10) : 0;
-  const freeCellsOpen = countEmptyFreeCells(game);
-  const emptyColumns = countEmptyColumns(game);
   const dragStep = Math.max(15, Math.round(layout.cardH * 0.25));
   const touchLift = drag?.isTouch ? 20 : 0;
 
@@ -1271,23 +1268,30 @@ const FreeCell = () => {
         '--board-row-gap': `${layout.rowGap}px`,
       } as React.CSSProperties}
     >
-      <header className={styles.hud}>
-        <div className={styles.stats}>
-          <div><span>SCORE</span><strong>{game.score}</strong></div>
-          <div><span>MOVES</span><strong>{game.moves}</strong></div>
-          <div><span>TIME</span><strong>{formatTime(elapsed)}</strong></div>
-          <div><span>BEST</span><strong>{best}</strong></div>
-        </div>
-        <div className={styles.actions}>
-          <button disabled={status !== 'playing'} onClick={showHint} title="Highlight a suggested move (H)" type="button">HINT</button>
-          <button disabled={!hasAutoMove} onClick={runAutoFoundation} title="Move all currently safe cards to foundations (A)" type="button">AUTO</button>
-          <button disabled={history.length === 0 || status !== 'playing'} onClick={undo} type="button">UNDO</button>
-          <button onClick={startNewGame} type="button">NEW</button>
-          <button disabled={status === 'ready' || status === 'won'} onClick={togglePause} type="button">
-            {status === 'paused' ? 'RESUME' : 'PAUSE'}
-          </button>
-        </div>
-      </header>
+      <GameHud
+        stats={[
+          { id: 'score', label: 'SCORE', value: game.score, priority: 1 },
+          { id: 'time', label: 'TIME', value: formatTime(elapsed), priority: 1 },
+          { id: 'moves', label: 'MOVES', value: game.moves, priority: 2 },
+          { id: 'best', label: 'BEST', value: best, priority: 3 },
+        ]}
+        primary={[
+          { id: 'hint', label: 'HINT', onClick: showHint, disabled: status !== 'playing', shortcut: 'H' },
+          { id: 'undo', label: 'UNDO', onClick: undo, disabled: history.length === 0 || status !== 'playing', shortcut: 'Z' },
+        ]}
+        secondary={[
+          { id: 'auto', label: 'AUTO', onClick: runAutoFoundation, disabled: !hasAutoMove, shortcut: 'A' },
+          { id: 'new', label: 'NEW', onClick: startNewGame, shortcut: 'N' },
+          { id: 'pause', label: status === 'paused' ? 'RESUME' : 'PAUSE', onClick: togglePause, disabled: status === 'ready' || status === 'won', shortcut: 'P' },
+        ]}
+        status={notice
+          ? { message: notice, tone: 'info' }
+          : activeHintText
+            ? { message: activeHintText, tone: 'hint' }
+            : selection
+              ? { message: 'Tap a highlighted destination, or tap the selected card again to auto-move it.', tone: 'info' }
+              : null}
+      />
 
       <div
         className={`${styles.board} ${selection ? styles.boardSelecting : ''}`}
@@ -1445,10 +1449,6 @@ const FreeCell = () => {
           </div>
         )}
 
-        {layout.isShortLandscape && notice && (
-          <div className={styles.floatingNotice} role="status" aria-live="polite">{notice}</div>
-        )}
-
         {status !== 'playing' && (
           <div className={styles.overlay} onPointerDown={handleOverlayPointer}>
             {status === 'ready' && (
@@ -1481,13 +1481,6 @@ const FreeCell = () => {
         )}
       </div>
 
-      {!layout.isShortLandscape && (
-        <div className={styles.notice} role="status" aria-live="polite">
-          {notice || activeHintText || (selection
-            ? 'Tap a highlighted destination, or tap the selected card again to auto-move it.'
-            : `${freeCellsOpen} cells open · ${emptyColumns} columns open · sequences move only when enough temporary space is available.`)}
-        </div>
-      )}
     </div>
   );
 };

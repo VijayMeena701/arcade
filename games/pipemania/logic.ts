@@ -277,6 +277,224 @@ const finishPipeline = (state: PipeManiaState, row: number, col: number, reached
   }
 };
 
+// ---------- hint engine ----------
+
+export interface FlowTrace {
+  /** Pipes the ooze will successfully traverse from the current head. */
+  connectedAhead: number;
+  /** First cell the flow fails to pass through (may be out of bounds). */
+  frontierRow: number;
+  frontierCol: number;
+  /** Entry port a pipe must accept at the frontier for the flow to continue. */
+  needEntry: Dir;
+  /** Direction the flow is travelling when it reaches the frontier. */
+  travelDir: Dir;
+  /**
+   * open          — frontier is an empty in-grid cell (build there)
+   * blocked-pipe   — frontier holds an unfilled pipe whose ports don't connect
+   * edge/end/end-wrong-port/wall/loop — pipeline terminates; nothing to place
+   */
+  kind: 'open' | 'blocked-pipe' | 'edge' | 'end' | 'end-wrong-port' | 'wall' | 'loop';
+}
+
+/**
+ * Simulate exactly where the ooze will go: from the active flow head through
+ * every connected pipe until the path breaks. Pure read-only traversal.
+ */
+export const traceFlowPath = (state: PipeManiaState): FlowTrace | null => {
+  const head = state.activeFlow;
+  if (!head) return null;
+
+  let row = head.row;
+  let col = head.col;
+  let exitDir = head.exitDir;
+  let connectedAhead = 0;
+  const visited = new Set<string>([`${row},${col}`]);
+
+  for (let guard = 0; guard < state.rows * state.cols * 2 + 4; guard++) {
+    const { dr, dc } = DIR_OFFSET[exitDir];
+    const nr = row + dr;
+    const nc = col + dc;
+    const entryDir = OPPOSITE_DIR[exitDir];
+
+    if (nr < 0 || nr >= state.rows || nc < 0 || nc >= state.cols) {
+      return { connectedAhead, frontierRow: nr, frontierCol: nc, needEntry: entryDir, travelDir: exitDir, kind: 'edge' };
+    }
+
+    const nextCell = state.grid[nr][nc];
+
+    if (nextCell.kind === 'end') {
+      return {
+        connectedAhead,
+        frontierRow: nr,
+        frontierCol: nc,
+        needEntry: entryDir,
+        travelDir: exitDir,
+        kind: nextCell.endDir === entryDir ? 'end' : 'end-wrong-port',
+      };
+    }
+
+    if (nextCell.kind === 'wall' || nextCell.kind === 'start') {
+      return { connectedAhead, frontierRow: nr, frontierCol: nc, needEntry: entryDir, travelDir: exitDir, kind: 'wall' };
+    }
+
+    if (nextCell.kind !== 'pipe' || !nextCell.pipe) {
+      return { connectedAhead, frontierRow: nr, frontierCol: nc, needEntry: entryDir, travelDir: exitDir, kind: 'open' };
+    }
+
+    const nextExit = getExitDir(nextCell.pipe, entryDir);
+    if (!nextExit) {
+      return { connectedAhead, frontierRow: nr, frontierCol: nc, needEntry: entryDir, travelDir: exitDir, kind: 'blocked-pipe' };
+    }
+
+    // Filled pipes block re-entry on their already-used axis (loop spill)
+    if (nextCell.pipe === 'cross') {
+      const axis: 'h' | 'v' = entryDir === 'W' || entryDir === 'E' ? 'h' : 'v';
+      const axisFilled = axis === 'h' ? nextCell.filledH : nextCell.filledV;
+      if (axisFilled) {
+        return { connectedAhead, frontierRow: nr, frontierCol: nc, needEntry: entryDir, travelDir: exitDir, kind: 'loop' };
+      }
+    } else if (nextCell.filledMain) {
+      return { connectedAhead, frontierRow: nr, frontierCol: nc, needEntry: entryDir, travelDir: exitDir, kind: 'loop' };
+    }
+
+    connectedAhead += 1;
+    row = nr;
+    col = nc;
+    exitDir = nextExit;
+
+    const key = `${row},${col}:${exitDir}`;
+    if (visited.has(key)) {
+      return { connectedAhead, frontierRow: row, frontierCol: col, needEntry: entryDir, travelDir: exitDir, kind: 'loop' };
+    }
+    visited.add(key);
+  }
+
+  return { connectedAhead, frontierRow: row, frontierCol: col, needEntry: 'N', travelDir: exitDir, kind: 'loop' };
+};
+
+export interface PipeManiaHint {
+  row: number;
+  col: number;
+  action: 'place' | 'replace' | 'prepare' | 'info';
+  reason: string;
+  /** Queue index (0-based) of the pipe that actually connects at the frontier, if any. */
+  connectorAtQueue?: number;
+}
+
+const pipeFitsEntry = (pipe: PipeKind, entry: Dir): boolean =>
+  getExitDir(pipe, entry) !== null;
+
+/**
+ * Where should the player put the pipe at the head of the queue?
+ * Traces the ooze's future path to the frontier cell, then:
+ *  - if the current pipe connects there → place/replace at the frontier
+ *  - otherwise → build ahead along the flow's travel direction ('prepare'),
+ *    noting when a connecting piece is coming up in the queue
+ *  - 'info' when the pipeline is already sealed end-to-end
+ */
+export const findPipeManiaHint = (state: PipeManiaState): PipeManiaHint | null => {
+  if (state.over || state.levelCleared || !state.activeFlow) return null;
+  const trace = traceFlowPath(state);
+  if (!trace) return null;
+
+  const colLabel = (row: number, col: number) => `ROW ${row + 1} COL ${col + 1}`;
+
+  if (trace.kind === 'end') {
+    return {
+      row: trace.frontierRow,
+      col: trace.frontierCol,
+      action: 'info',
+      reason: `PIPELINE REACHES THE RESERVOIR AFTER ${trace.connectedAhead} PIPES`,
+    };
+  }
+  if (trace.kind !== 'open' && trace.kind !== 'blocked-pipe') {
+    return {
+      row: Math.max(0, Math.min(state.rows - 1, trace.frontierRow)),
+      col: Math.max(0, Math.min(state.cols - 1, trace.frontierCol)),
+      action: 'info',
+      reason: `PATH SEALED AFTER ${trace.connectedAhead} PIPES — REROUTE EARLIER PIPES TO EXTEND`,
+    };
+  }
+
+  const { frontierRow, frontierCol, needEntry, travelDir } = trace;
+  const q0 = state.queue[0];
+  if (!q0) return null;
+
+  const connectorAt = state.queue.findIndex((pipe) => pipeFitsEntry(pipe, needEntry));
+  const connectorText = connectorAt > 0
+    ? ` — CONNECTOR ARRIVES IN ${connectorAt + 1}`
+    : connectorAt === -1
+      ? ' — NO CONNECTOR IN QUEUE'
+      : '';
+
+  if (pipeFitsEntry(q0, needEntry)) {
+    if (trace.kind === 'blocked-pipe') {
+      return {
+        row: frontierRow,
+        col: frontierCol,
+        action: 'replace',
+        reason: `REPLACE THE PIPE AT ${colLabel(frontierRow, frontierCol)} — IT BLOCKS THE FLOW`,
+        connectorAtQueue: 0,
+      };
+    }
+    return {
+      row: frontierRow,
+      col: frontierCol,
+      action: 'place',
+      reason: `PLACE AT ${colLabel(frontierRow, frontierCol)} — EXTENDS THE FLOW`,
+      connectorAtQueue: 0,
+    };
+  }
+
+  // The current pipe can't connect at the frontier. Since the flow will have
+  // to turn there once a connector elbow arrives, pre-building the perpendicular
+  // neighbor is genuinely useful when this pipe fits the turn direction.
+  const perpDirs: Dir[] = travelDir === 'E' || travelDir === 'W' ? ['S', 'N'] : ['E', 'W'];
+  const perpOptions: { row: number; col: number; dir: Dir; room: number }[] = [];
+  for (const pd of perpDirs) {
+    const pr = frontierRow + DIR_OFFSET[pd].dr;
+    const pc = frontierCol + DIR_OFFSET[pd].dc;
+    if (pr < 0 || pr >= state.rows || pc < 0 || pc >= state.cols) continue;
+    if (!canPlaceAt(state, pr, pc)) continue;
+    // Flow entering this cell after turning comes from the frontier behind it
+    if (!pipeFitsEntry(q0, OPPOSITE_DIR[pd])) continue;
+    // Measure open room continuing along the turn direction
+    let room = 0;
+    let sr = pr;
+    let sc = pc;
+    while (room < 4) {
+      sr += DIR_OFFSET[pd].dr;
+      sc += DIR_OFFSET[pd].dc;
+      if (sr < 0 || sr >= state.rows || sc < 0 || sc >= state.cols) break;
+      if (!canPlaceAt(state, sr, sc)) break;
+      room++;
+    }
+    perpOptions.push({ row: pr, col: pc, dir: pd, room });
+  }
+
+  if (perpOptions.length > 0) {
+    perpOptions.sort((a, b) => b.room - a.room);
+    const chosen = perpOptions[0];
+    return {
+      row: chosen.row,
+      col: chosen.col,
+      action: 'prepare',
+      reason: `PRE-BUILD THE ${chosen.dir} TURN AT ${colLabel(chosen.row, chosen.col)}${connectorText}`,
+      connectorAtQueue: connectorAt >= 0 ? connectorAt : undefined,
+    };
+  }
+
+  // Nothing useful to pre-build — flag the frontier so the player keeps it open
+  return {
+    row: frontierRow,
+    col: frontierCol,
+    action: 'prepare',
+    reason: `SAVE ${colLabel(frontierRow, frontierCol)} FOR A PIPE OPEN TO ${needEntry}${connectorText}`,
+    connectorAtQueue: connectorAt >= 0 ? connectorAt : undefined,
+  };
+};
+
 export const stepPipeMania = (state: PipeManiaState, dt: number): void => {
   if (state.over || state.levelCleared) return;
   const clampedDt = Math.min(dt, 0.05);

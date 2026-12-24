@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { onArcadePause } from '@/components/arcade/mobile';
+import { GameHud } from '@/components/arcade/hud';
 import styles from './Pong.module.css';
 
 type Status = 'ready' | 'playing' | 'paused' | 'over';
@@ -432,18 +433,20 @@ const Pong = () => {
 
   return (
     <>
-      <div className={styles.hud}>
-        <div className={styles.stat}><span>You</span><strong>{score.p}</strong></div>
-        <div className={styles.stat}><span>Cpu</span><strong>{score.a}</strong></div>
-        <div className={styles.stat}><span>Rally</span><strong>{rally}</strong></div>
-        <div className={styles.stat}><span>Best</span><strong>{best}</strong></div>
-        <div className={styles.hudButtons}>
-          <button className={styles.soundBtn} onClick={togglePause} disabled={status === 'ready' || status === 'over'}>
-            {status === 'paused' ? '[RESUME]' : '[PAUSE]'}
-          </button>
-          <button className={styles.soundBtn} onClick={toggleMute}>{muted ? '[SND:OFF]' : '[SND:ON]'}</button>
-        </div>
-      </div>
+      <GameHud
+        stats={[
+          { id: 'you', label: 'YOU', value: score.p, priority: 1 },
+          { id: 'cpu', label: 'CPU', value: score.a, priority: 1 },
+          { id: 'rally', label: 'RALLY', value: rally, priority: 2 },
+          { id: 'best', label: 'BEST', value: best, priority: 2 },
+        ]}
+        primary={[
+          { id: 'pause', label: status === 'paused' ? 'RESUME' : 'PAUSE', onClick: togglePause, disabled: status === 'ready' || status === 'over', shortcut: 'P' },
+        ]}
+        secondary={[
+          { id: 'sound', label: muted ? 'SOUND: OFF' : 'SOUND: ON', onClick: toggleMute, shortcut: 'M' },
+        ]}
+      />
 
       <div className={styles.stage}>
       <div

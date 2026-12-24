@@ -53,92 +53,15 @@
 .regMark[data-corner="br"] { bottom: 5px; right: 6px; }
 
 /* ===== HUD ===== */
-.hud {
-  display: flex;
-  align-items: stretch;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 0;
-  margin-bottom: 0.7rem;
-  position: relative;
-  z-index: 1;
-  font-family: var(--mono);
-}
 
-.stat {
-  background: rgba(13, 26, 43, 0.85);
-  border: 1px solid var(--line);
-  padding: 0.45rem 1rem 0.5rem;
-  text-align: center;
-  min-width: 86px;
-  margin-left: -1px;
-}
-
-.stat:first-child {
-  border-radius: 4px 0 0 4px;
-  margin-left: 0;
-}
-
-.stat:last-of-type {
-  border-radius: 0 4px 4px 0;
-}
-
-.stat span {
-  display: block;
-  font-size: 0.58rem;
-  font-weight: 500;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-  color: var(--muted);
-  margin-bottom: 0.15rem;
-}
-
-.stat strong {
-  font-size: 1.15rem;
-  font-weight: 700;
-  color: var(--ink-bright);
-  line-height: 1.1;
-  font-variant-numeric: tabular-nums;
-}
-
-.stat strong.pop {
+.pop {
+  display: inline-block;
   animation: scorePop 0.25s ease-out;
 }
 
 @keyframes scorePop {
   0% { color: var(--amber); transform: scale(1.4); }
   100% { transform: scale(1); }
-}
-
-.hudButtons {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-left: 10px;
-}
-
-.soundBtn {
-  align-self: center;
-  background: transparent;
-  border: 1px solid var(--line);
-  color: var(--muted);
-  border-radius: 4px;
-  padding: 0.55rem 0.8rem;
-  font-family: var(--mono);
-  font-size: 0.68rem;
-  letter-spacing: 1px;
-  cursor: pointer;
-  transition: color 0.15s, border-color 0.15s;
-}
-
-.soundBtn:hover:not(:disabled) {
-  color: var(--ink);
-  border-color: var(--ink-dim);
-}
-
-.soundBtn:disabled {
-  opacity: 0.4;
-  cursor: default;
 }
 
 /* ===== Snake ===== */
@@ -320,35 +243,17 @@
 }
 
 @media (max-width: 640px) {
-  .hud {
-    margin-bottom: 0.4rem;
-  }
+  
 
-  .stat {
-    min-width: 0;
-    flex: 1 1 0;
-    padding: 0.3rem 0.4rem 0.35rem;
-  }
+  
 
-  .stat span {
-    font-size: 0.5rem;
-    letter-spacing: 1px;
-  }
+  
 
-  .stat strong {
-    font-size: 0.92rem;
-  }
+  
 
-  .hudButtons {
-    flex-basis: 100%;
-    justify-content: center;
-    margin: 0.35rem 0 0;
-  }
+  
 
-  .soundBtn {
-    padding: 0.4rem 0.7rem;
-    font-size: 0.6rem;
-  }
+  
 
   .stage {
     padding: 2px;

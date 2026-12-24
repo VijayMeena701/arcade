@@ -1,24 +1,22 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ARCADE_PAUSE_EVENT, bindGridGestures } from '@/components/arcade/mobile';
+import { GameHud } from '@/components/arcade/hud';
+import {
+  COLS,
+  ROWS,
+  collides as gridCollides,
+  describeTetrisHint,
+  findBestTetrisPlacement,
+  matOf,
+  type TetrisHint,
+} from './logic';
 import styles from './Tetris.module.css';
 
 type Status = 'ready' | 'playing' | 'paused' | 'over';
 
-const COLS = 10;
-const ROWS = 20;
 const BEST_KEY = 'arcade-best-tetris';
 const LINE_SCORES = [0, 100, 300, 500, 800];
 const LINES_PER_LEVEL = 10;
-
-const SHAPES: Record<string, number[][]> = {
-  I: [[0,0,0,0],[1,1,1,1],[0,0,0,0],[0,0,0,0]],
-  O: [[1,1],[1,1]],
-  T: [[0,1,0],[1,1,1],[0,0,0]],
-  S: [[0,1,1],[1,1,0],[0,0,0]],
-  Z: [[1,1,0],[0,1,1],[0,0,0]],
-  J: [[1,0,0],[1,1,1],[0,0,0]],
-  L: [[0,0,1],[1,1,1],[0,0,0]],
-};
 
 const COLORS: Record<string, string> = {
   I: '#5cc8ff',
@@ -77,7 +75,10 @@ type Api = {
   rotateCCW: () => void;
   hardDrop: () => void;
   hold: () => void;
+  hint: () => void;
 };
+
+type ActiveHint = TetrisHint & { piece: Piece };
 
 const Preview = ({ type, label }: { type: string | null; label: string }) => {
   let minR = 9, maxR = -1, minC = 9, maxC = -1;
@@ -114,15 +115,6 @@ const Preview = ({ type, label }: { type: string | null; label: string }) => {
   );
 };
 
-const rotateCW = (m: number[][]): number[][] =>
-  m[0].map((_, i) => m.map(row => row[i]).reverse());
-
-const matOf = (t: string, rot: number): number[][] => {
-  let m = SHAPES[t];
-  for (let i = 0; i < rot; i++) m = rotateCW(m);
-  return m;
-};
-
 const levelInterval = (level: number) =>
   Math.max(0.06, 0.8 * Math.pow(0.85, level - 1));
 
@@ -144,6 +136,7 @@ const Tetris = () => {
   const bestRef = useRef(0);
   const audioRef = useRef<AudioContext | null>(null);
   const apiRef = useRef<Partial<Api>>({});
+  const hintRef = useRef<ActiveHint | null>(null);
 
   const g = useRef<G>({
     W: 0, H: 0,
@@ -194,18 +187,8 @@ const Tetris = () => {
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext('2d') ?? null;
 
-    const collide = (mat: number[][], px: number, py: number): boolean => {
-      for (let r = 0; r < mat.length; r++) {
-        for (let c = 0; c < mat[r].length; c++) {
-          if (!mat[r][c]) continue;
-          const nx = px + c;
-          const ny = py + r;
-          if (nx < 0 || nx >= COLS || ny >= ROWS) return true;
-          if (ny >= 0 && G.grid[ny * COLS + nx]) return true;
-        }
-      }
-      return false;
-    };
+    const collide = (mat: number[][], px: number, py: number): boolean =>
+      gridCollides(G.grid, mat, px, py);
 
     const pullType = (): string => {
       if (!G.bag.length) {
@@ -435,6 +418,19 @@ const Tetris = () => {
       }
     };
 
+    const requestHint = () => {
+      if (statusRef.current !== 'playing') return;
+      const p = G.piece;
+      if (!p) return;
+      const best = findBestTetrisPlacement(new Uint8Array(G.grid), p.t);
+      if (!best) {
+        hintRef.current = null;
+        return;
+      }
+      hintRef.current = { ...best, piece: p };
+      playTone(700, 1000, 0.08, 'triangle', 0.04);
+    };
+
     apiRef.current = {
       start: startGame,
       pause: togglePause,
@@ -446,6 +442,7 @@ const Tetris = () => {
       rotateCCW: () => { if (statusRef.current === 'playing' && tryRotate(-1)) playTone(350, 450, 0.04, 'square', 0.03); },
       hardDrop: () => { if (statusRef.current === 'playing') hardDrop(); },
       hold: () => { if (statusRef.current === 'playing') holdPiece(); },
+      hint: requestHint,
     };
 
     // ---------- input ----------
@@ -473,6 +470,8 @@ const Tetris = () => {
           break;
         case 'c': case 'C':
           apiRef.current.hold?.(); break;
+        case 'h': case 'H':
+          apiRef.current.hint?.(); break;
         case 'p': case 'P': case 'Escape':
           if (statusRef.current === 'playing' || statusRef.current === 'paused') togglePause();
           break;
@@ -568,6 +567,45 @@ const Tetris = () => {
         for (let r = 0; r < mat.length; r++)
           for (let c = 0; c < mat[r].length; c++)
             if (mat[r][c]) drawCell(p.x + c, p.y + r, p.t);
+      }
+
+      // Hint overlay: pulsing target placement + live directive
+      const hint = hintRef.current;
+      if (hint && p && hint.piece === p && statusRef.current === 'playing') {
+        const pulse = 0.45 + 0.35 * Math.sin(performance.now() / 160);
+        ctx.globalAlpha = pulse;
+        ctx.fillStyle = '#5ce1e6';
+        for (const cellPos of hint.cells) {
+          if (cellPos.y < 0) continue;
+          ctx.fillRect(bx + cellPos.x * cell + 2, by + cellPos.y * cell + 2, cell - 4, cell - 4);
+        }
+        ctx.globalAlpha = 1;
+        ctx.strokeStyle = '#5ce1e6';
+        ctx.lineWidth = 2;
+        for (const cellPos of hint.cells) {
+          if (cellPos.y < 0) continue;
+          ctx.strokeRect(bx + cellPos.x * cell + 1.5, by + cellPos.y * cell + 1.5, cell - 3, cell - 3);
+        }
+
+        const directive = describeTetrisHint(hint, p.rot, p.x);
+        ctx.font = `700 ${Math.max(10, cell * 0.42)}px ui-monospace, monospace`;
+        const label = `HINT: ${directive}`;
+        const tw = ctx.measureText(label).width;
+        const pillW = tw + 16;
+        const pillH = Math.max(18, cell * 0.62);
+        const pillX = bx + boardW / 2 - pillW / 2;
+        const pillY = by + 4;
+        ctx.fillStyle = 'rgba(8, 17, 32, 0.85)';
+        ctx.fillRect(pillX, pillY, pillW, pillH);
+        ctx.strokeStyle = '#5ce1e6';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(pillX + 0.5, pillY + 0.5, pillW - 1, pillH - 1);
+        ctx.fillStyle = '#5ce1e6';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(label, bx + boardW / 2, pillY + pillH / 2 + 1);
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'alphabetic';
       }
     };
 
@@ -694,16 +732,21 @@ const Tetris = () => {
 
   return (
     <>
-      <div className={styles.hud}>
-        <div className={styles.stat}><span>Score</span><strong>{score}</strong></div>
-        <div className={styles.stat}><span>Lines</span><strong>{lines}</strong></div>
-        <div className={styles.stat}><span>Level</span><strong>{level}</strong></div>
-        <div className={styles.stat}><span>Best</span><strong>{Math.max(best, score)}</strong></div>
-        <button className={styles.soundBtn} onClick={() => apiRef.current.pause?.()} disabled={status === 'ready' || status === 'over'}>
-          {status === 'paused' ? '[RESUME]' : '[PAUSE]'}
-        </button>
-        <button className={styles.soundBtn} onClick={() => apiRef.current.mute?.()}>[SND:{muted ? 'OFF' : 'ON'}]</button>
-      </div>
+      <GameHud
+        stats={[
+          { id: 'score', label: 'SCORE', value: score, priority: 1 },
+          { id: 'lines', label: 'LINES', value: lines, priority: 1 },
+          { id: 'level', label: 'LEVEL', value: level, priority: 2 },
+          { id: 'best', label: 'BEST', value: Math.max(best, score), priority: 2 },
+        ]}
+        primary={[
+          { id: 'hint', label: 'HINT', onClick: () => apiRef.current.hint?.(), disabled: status !== 'playing', shortcut: 'H' },
+          { id: 'pause', label: status === 'paused' ? 'RESUME' : 'PAUSE', onClick: () => apiRef.current.pause?.(), disabled: status === 'ready' || status === 'over', shortcut: 'P' },
+        ]}
+        secondary={[
+          { id: 'sound', label: muted ? 'SOUND: OFF' : 'SOUND: ON', onClick: () => apiRef.current.mute?.(), shortcut: 'M' },
+        ]}
+      />
 
       <div className={styles.playArea}>
         <div className={styles.wrap} ref={wrapRef}>
@@ -714,7 +757,7 @@ const Tetris = () => {
                 <>
                   <div className={styles.overlayTitle}>TETRIS</div>
                   <div className={styles.overlaySub}>Stack. Clear. Survive.</div>
-                  <div className={styles.overlayHint}>←→/AD move · ↑/W rotate · ↓/S soft drop · SPACE hard drop · C hold</div>
+                  <div className={styles.overlayHint}>←→/AD move · ↑/W rotate · ↓/S soft drop · SPACE hard drop · C hold · H hint</div>
                   <div className={styles.touchHint}>Tap to rotate · drag to move · flick down to drop · flick up to hold</div>
                   <button className={styles.actionBtn} onClick={() => apiRef.current.start?.()}>Start</button>
                 </>

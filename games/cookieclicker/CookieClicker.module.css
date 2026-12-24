@@ -12,8 +12,9 @@
   width: 100%;
   max-width: 860px;
   min-height: 0;
+  height: 100%;
   padding: 12px;
-  overflow: hidden;
+  overflow-y: auto;
   border: 1px solid rgba(241, 179, 95, 0.32);
   border-radius: 8px;
   color: var(--cream);

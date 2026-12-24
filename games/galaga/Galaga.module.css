@@ -1,62 +1,4 @@
-.hud {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
-  padding: 8px 2px 12px;
-}
 
-.stat {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  font-family: var(--font-mono), monospace;
-}
-
-.stat span {
-  font-size: 0.62rem;
-  letter-spacing: 0.2em;
-  color: var(--text-dim);
-  text-transform: uppercase;
-}
-
-.stat strong {
-  font-size: 1rem;
-  font-weight: 500;
-  color: var(--accent);
-  font-variant-numeric: tabular-nums;
-}
-
-.soundBtn {
-  font-family: var(--font-mono), monospace;
-  font-size: 0.62rem;
-  letter-spacing: 0.14em;
-  color: var(--text-dim);
-  background: none;
-  border: 1px solid var(--border);
-  border-radius: 3px;
-  padding: 5px 8px;
-  cursor: pointer;
-  transition: color 0.15s, border-color 0.15s;
-}
-
-.soundBtn:hover:not(:disabled) {
-  color: var(--text);
-  border-color: var(--accent);
-}
-
-.soundBtn:disabled {
-  opacity: 0.4;
-  cursor: default;
-}
-
-.hudButtons {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
 
 .wrap {
   position: relative;
@@ -164,28 +106,6 @@
 
 /* Phones: compact single-row HUD, playfield takes the rest */
 @media (max-width: 640px), (max-height: 520px) {
-  .hud {
-    gap: 4px 12px;
-    padding: 4px 2px 6px;
-  }
-
-  .stat {
-    gap: 5px;
-  }
-
-  .stat span {
-    font-size: 0.52rem;
-    letter-spacing: 0.12em;
-  }
-
-  .stat strong {
-    font-size: 0.88rem;
-  }
-
-  .soundBtn {
-    padding: 6px 8px;
-    font-size: 0.58rem;
-  }
 
   .wrap {
     min-height: 0;

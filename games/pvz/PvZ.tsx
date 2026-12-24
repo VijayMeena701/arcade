@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { onArcadePause } from '@/components/arcade/mobile';
+import { GameHud } from '@/components/arcade/hud';
 import { createGrassTile, createSpriteBank, type SpriteKey } from './sprites';
 import styles from './PvZ.module.css';
 
@@ -1471,27 +1472,18 @@ const PvZ = () => {
             </div>
           </div>
 
-          <button
-            type="button"
-            className={`${styles.hudBtn} ${fastForward ? styles.hudBtnFast : ''}`}
-            disabled={status !== 'playing'}
-            onClick={toggleSpeed}
-          >
-            {fastForward ? '2X' : '1X'}
-          </button>
-          <button
-            type="button"
-            className={styles.hudBtn}
-            disabled={status !== 'playing' && status !== 'paused'}
-            onClick={togglePause}
-          >
-            {status === 'paused' ? 'RES' : 'PAUSE'}
-          </button>
-          <button type="button" className={styles.hudBtn} onClick={toggleMute}>
-            {muted ? 'MUTE' : 'SND'}
-          </button>
         </div>
       </header>
+
+      <GameHud
+        primary={[
+          { id: 'speed', label: fastForward ? 'SPEED: 2X' : 'SPEED: 1X', onClick: toggleSpeed, disabled: status !== 'playing', active: fastForward },
+          { id: 'pause', label: status === 'paused' ? 'RESUME' : 'PAUSE', onClick: togglePause, disabled: status !== 'playing' && status !== 'paused', shortcut: 'P' },
+        ]}
+        secondary={[
+          { id: 'sound', label: muted ? 'SOUND: OFF' : 'SOUND: ON', onClick: toggleMute, shortcut: 'M' },
+        ]}
+      />
 
       <div className={styles.wrap} ref={wrapRef}>
         <canvas

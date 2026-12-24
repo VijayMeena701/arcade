@@ -1,0 +1,288 @@
+/* ===== Shared game HUD: rail panel content, top bar content, toast ===== */
+
+.live {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* ----- Stats (rail/drawer) ----- */
+.statGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin: 0;
+}
+
+.statCard {
+  background: var(--panel, rgba(14, 26, 42, 0.6));
+  border: 1px solid var(--line);
+  padding: 6px 8px;
+}
+
+.statCard dt {
+  font-family: var(--mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.16em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.statCard dd {
+  margin: 0;
+  position: relative;
+  font-family: var(--mono);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ----- Status line (fixed height: changing text never shifts the controls below) ----- */
+.status {
+  margin: 0;
+  height: 3.2em;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  line-height: 1.6;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  padding: 4px 8px;
+  background: rgba(8, 17, 32, 0.5);
+}
+
+.status[data-tone='hint'] {
+  border-left-color: #5ce1e6;
+}
+
+.status[data-tone='warn'] {
+  border-left-color: #ffb454;
+}
+
+.status[data-tone='success'] {
+  border-left-color: #4ade80;
+}
+
+/* ----- Primary actions (rail/drawer) ----- */
+.primary {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.bigBtn {
+  width: 100%;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 10px;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--ink-bright);
+  background: transparent;
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.bigBtn kbd {
+  font-family: var(--mono);
+  font-size: 0.58rem;
+  font-weight: 700;
+  color: var(--accent);
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  border-radius: 2px;
+  padding: 1px 5px;
+  background: rgba(0, 0, 0, 0.25);
+}
+
+.bigBtn:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.bigBtn[data-active] {
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.bigBtn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* ----- Secondary actions ----- */
+.secondary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.smallBtn {
+  height: 28px;
+  padding: 0 9px;
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.smallBtn:hover:not(:disabled) {
+  color: var(--ink);
+  border-color: var(--accent);
+}
+
+.smallBtn[data-active] {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.smallBtn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* ----- Top bar content (bar mode) ----- */
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 100%;
+}
+
+.barStats {
+  display: flex;
+  gap: 14px;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  font-family: var(--mono);
+}
+
+.barStat i {
+  font-style: normal;
+  font-size: 0.56rem;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+  margin-right: 5px;
+}
+
+.barStat b {
+  position: relative;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  display: inline-block;
+  min-width: 2ch;
+}
+
+.barActions {
+  display: flex;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+
+.barBtn {
+  height: 28px;
+  padding: 0 10px;
+  font-family: var(--mono);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--ink-bright);
+  background: transparent;
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.barBtn:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.barBtn[data-active] {
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.barBtn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+@media (max-width: 599px) {
+  .barStat[data-priority='2'] {
+    display: none;
+  }
+}
+
+@media (max-height: 520px) and (orientation: landscape) {
+  .barBtn {
+    height: 26px;
+  }
+
+  .barStat b {
+    font-size: 0.78rem;
+  }
+}
+
+/* ----- Toast (bar mode, overlaid on the game) ----- */
+.toast {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  max-width: min(92%, 34rem);
+  pointer-events: none;
+  z-index: 6;
+  background: rgba(8, 17, 32, 0.9);
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  padding: 6px 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border-radius: 3px;
+}
+
+.toast[data-tone='hint'] {
+  border-color: #5ce1e6;
+  color: #5ce1e6;
+}
+
+.toast[data-tone='warn'] {
+  border-color: #ffb454;
+  color: #ffb454;
+}
+
+.toast[data-tone='success'] {
+  border-color: #4ade80;
+  color: #4ade80;
+}

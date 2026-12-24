@@ -20,6 +20,8 @@ export type GameDef = {
   controls: string;
   /** Short control hint shown on touch devices. */
   touchControls: string;
+  /** Playfield aspect: drives the cabinet rail breakpoint (see docs/plans/play-layout-redesign.md). */
+  shape: 'tall' | 'square' | 'wide';
   accent: string;
   /** Phone orientation the game is designed for; tablets and desktops can use any. */
   orientation: 'portrait' | 'landscape' | 'any';
@@ -39,6 +41,7 @@ export const GAMES: GameDef[] = [
     touchControls: 'SWIPE ANYWHERE',
     accent: '#5cc8ff',
     orientation: 'portrait',
+    shape: 'square',
     load: () => import('@/games/snake'),
   },
   {
@@ -53,6 +56,7 @@ export const GAMES: GameDef[] = [
     touchControls: 'DRAG TO MOVE',
     accent: '#ffb454',
     orientation: 'portrait',
+    shape: 'tall',
     load: () => import('@/games/pong'),
   },
   {
@@ -62,11 +66,12 @@ export const GAMES: GameDef[] = [
     genre: 'Puzzle',
     tagline: 'Stack to survive',
     description:
-      'The falling-block legend. Rotate, slide, and clear lines before the stack reaches the top. Hold your best piece for later.',
-    controls: '←→/AD MOVE · W ROTATE · SPACE DROP',
+      'The falling-block legend. Rotate, slide, and clear lines before the stack reaches the top. Hold your best piece for later, or ask the Dellacherie hint engine where to drop.',
+    controls: '←→/AD MOVE · W ROTATE · SPACE DROP · H HINT',
     touchControls: 'TAP ROTATE · DRAG MOVE · FLICK DROP',
     accent: '#b78cff',
     orientation: 'portrait',
+    shape: 'tall',
     load: () => import('@/games/tetris'),
   },
   {
@@ -81,6 +86,7 @@ export const GAMES: GameDef[] = [
     touchControls: 'TAP TO FLAP',
     accent: '#4ade80',
     orientation: 'any',
+    shape: 'tall',
     load: () => import('@/games/flappy'),
   },
   {
@@ -95,6 +101,7 @@ export const GAMES: GameDef[] = [
     touchControls: 'DRAG PADDLE · TAP LAUNCH',
     accent: '#ff6b6b',
     orientation: 'portrait',
+    shape: 'tall',
     load: () => import('@/games/breakout'),
   },
   {
@@ -109,6 +116,7 @@ export const GAMES: GameDef[] = [
     touchControls: 'DRAG TO MOVE · HOLD TO FIRE',
     accent: '#4ade80',
     orientation: 'portrait',
+    shape: 'tall',
     load: () => import('@/games/invaders'),
   },
   {
@@ -123,6 +131,7 @@ export const GAMES: GameDef[] = [
     touchControls: 'DRAG TO MOVE · HOLD TO FIRE',
     accent: '#5cc8ff',
     orientation: 'portrait',
+    shape: 'tall',
     load: () => import('@/games/galaga'),
   },
   {
@@ -137,6 +146,7 @@ export const GAMES: GameDef[] = [
     touchControls: 'SLIDE LEFT ROTATE · RIGHT FIRE / ↑ THRUST',
     accent: '#9adcff',
     orientation: 'landscape',
+    shape: 'wide',
     load: () => import('@/games/asteroids'),
   },
   {
@@ -151,6 +161,7 @@ export const GAMES: GameDef[] = [
     touchControls: 'DRAG TO MOVE · HOLD TO FIRE',
     accent: '#4ade80',
     orientation: 'portrait',
+    shape: 'tall',
     load: () => import('@/games/centipede'),
   },
   {
@@ -165,6 +176,7 @@ export const GAMES: GameDef[] = [
     touchControls: 'DRAG · HOLD TO FIRE · BOMB',
     accent: '#ffb454',
     orientation: 'portrait',
+    shape: 'tall',
     load: () => import('@/games/defender'),
   },
   {
@@ -175,10 +187,11 @@ export const GAMES: GameDef[] = [
     tagline: 'Clear the bottle',
     description:
       'The virus-fighting puzzler. Drop two-block capsules, match 4 of a kind in a row or column, and empty the bottle before it overflows.',
-    controls: '←→/AD MOVE · ↑ ROTATE · SPACE DROP',
+    controls: '←→/AD MOVE · ↑ ROTATE · SPACE DROP · H HINT',
     touchControls: 'TAP ROTATE · DRAG MOVE · FLICK DROP',
     accent: '#ff6b6b',
     orientation: 'portrait',
+    shape: 'tall',
     load: () => import('@/games/drmario'),
   },
   {
@@ -193,6 +206,7 @@ export const GAMES: GameDef[] = [
     touchControls: 'SLIDE LEFT STEER · HOLD RIGHT GAS / ↓ BRK',
     accent: '#4ade80',
     orientation: 'landscape',
+    shape: 'wide',
     load: () => import('@/games/racer'),
   },
   {
@@ -207,6 +221,7 @@ export const GAMES: GameDef[] = [
     touchControls: 'TAP OR DRAG CARDS',
     accent: '#5cc8ff',
     orientation: 'any',
+    shape: 'wide',
     load: () => import('@/games/solitaire'),
   },
   {
@@ -221,6 +236,7 @@ export const GAMES: GameDef[] = [
     touchControls: 'TAP COOKIE · BUY UPGRADES',
     accent: '#f1b35f',
     orientation: 'portrait',
+    shape: 'wide',
     load: () => import('@/games/cookieclicker'),
   },
   {
@@ -230,11 +246,12 @@ export const GAMES: GameDef[] = [
     genre: 'Puzzle',
     tagline: 'Six guesses, one word',
     description:
-      'Find the hidden five-letter word in six guesses. Use the color feedback to narrow the answer and keep your streak alive.',
-    controls: 'TYPE WORD · ENTER SUBMIT · BACKSPACE DELETE',
+      'Find the hidden five-letter word in six guesses. Use the color feedback to narrow the answer and keep your streak alive. Green means the right letter in the right spot; gold means the right letter in the wrong spot.',
+    controls: 'TYPE WORD · ENTER SUBMIT · BACKSPACE DELETE · HINT BUTTON',
     touchControls: 'TAP THE KEYBOARD',
     accent: '#8fca7a',
     orientation: 'portrait',
+    shape: 'tall',
     load: () => import('@/games/wordle'),
   },
   {
@@ -249,6 +266,7 @@ export const GAMES: GameDef[] = [
     touchControls: 'TAP OR DRAG RUNS',
     accent: '#68cfb7',
     orientation: 'landscape',
+    shape: 'wide',
     load: () => import('@/games/spider'),
   },
   {
@@ -263,6 +281,7 @@ export const GAMES: GameDef[] = [
     touchControls: 'TAP SEED · TAP LAWN · TAP SUNS',
     accent: '#7ee068',
     orientation: 'landscape',
+    shape: 'wide',
     load: () => import('@/games/pvz'),
   },
   {
@@ -277,6 +296,7 @@ export const GAMES: GameDef[] = [
     touchControls: 'TAP OR DRAG CARDS',
     accent: '#e9c46a',
     orientation: 'landscape',
+    shape: 'wide',
     load: () => import('@/games/freecell'),
   },
   {
@@ -291,6 +311,7 @@ export const GAMES: GameDef[] = [
     touchControls: 'TAP CHIPS · TAP ACTIONS',
     accent: '#f0b857',
     orientation: 'any',
+    shape: 'wide',
     load: () => import('@/games/blackjack'),
   },
   {
@@ -305,6 +326,7 @@ export const GAMES: GameDef[] = [
     touchControls: 'TAP OR DRAG PIECES',
     accent: '#7cd992',
     orientation: 'any',
+    shape: 'wide',
     load: () => import('@/games/chess'),
   },
   {
@@ -319,6 +341,7 @@ export const GAMES: GameDef[] = [
     touchControls: 'SWIPE TO SLIDE',
     accent: '#ffb703',
     orientation: 'any',
+    shape: 'square',
     load: () => import('@/games/2048'),
   },
   {
@@ -333,6 +356,7 @@ export const GAMES: GameDef[] = [
     touchControls: 'TAP LEFT / RIGHT · HOLD LAUNCH',
     accent: '#ff9f43',
     orientation: 'portrait',
+    shape: 'tall',
     load: () => import('@/games/pinball'),
   },
   {
@@ -347,6 +371,7 @@ export const GAMES: GameDef[] = [
     touchControls: 'DRAG OR TAP VEHICLES',
     accent: '#ff6b6b',
     orientation: 'any',
+    shape: 'square',
     load: () => import('@/games/rushhour'),
   },
   {
@@ -357,10 +382,11 @@ export const GAMES: GameDef[] = [
     tagline: 'Contain the ooze',
     description:
       'Lay interlocking pipes from the 5-piece queue before the green ooze overflows. Cross + junctions twice for +500 and rush flow for bonus points.',
-    controls: 'CLICK / TAP PLACE · ARROWS + SPACE · F FAST FLOW',
+    controls: 'CLICK / TAP PLACE · ARROWS + SPACE · H HINT · F FAST FLOW',
     touchControls: 'TAP GRID TO PLACE PIPES',
     accent: '#2ee88a',
     orientation: 'any',
+    shape: 'square',
     load: () => import('@/games/pipemania'),
   },
 ];

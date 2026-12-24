@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ARCADE_PAUSE_EVENT, HoldButton, PressButton } from '@/components/arcade/mobile';
+import { GameHud } from '@/components/arcade/hud';
 import {
   BALL_R,
   createPinballState,
@@ -647,21 +648,21 @@ const Pinball = () => {
 
   return (
     <div className={styles.game}>
-      <header className={styles.hud}>
-        <div className={styles.stats}>
-          <div><span>SCORE</span><strong>{score.toLocaleString()}</strong></div>
-          <div><span>BALL</span><strong>{ballNumber}/3</strong></div>
-          <div><span>BONUS</span><strong>{multiplier}×</strong></div>
-          <div><span>BEST</span><strong>{Math.max(best, score).toLocaleString()}</strong></div>
-        </div>
-        <div className={styles.actions}>
-          <button disabled={status === 'ready' || status === 'over'} onClick={togglePause} type="button">
-            {status === 'paused' ? 'RESUME' : 'PAUSE'}
-          </button>
-          <button onClick={startGame} type="button">NEW</button>
-          <button onClick={() => setMuted((v) => !v)} type="button">{muted ? 'SND:OFF' : 'SND:ON'}</button>
-        </div>
-      </header>
+      <GameHud
+        stats={[
+          { id: 'score', label: 'SCORE', value: score.toLocaleString(), priority: 1 },
+          { id: 'ball', label: 'BALL', value: `${ballNumber}/3`, priority: 1 },
+          { id: 'bonus', label: 'BONUS', value: `${multiplier}×`, priority: 2 },
+          { id: 'best', label: 'BEST', value: Math.max(best, score).toLocaleString(), priority: 2 },
+        ]}
+        primary={[
+          { id: 'pause', label: status === 'paused' ? 'RESUME' : 'PAUSE', onClick: togglePause, disabled: status === 'ready' || status === 'over', shortcut: 'P' },
+        ]}
+        secondary={[
+          { id: 'new', label: 'NEW', onClick: startGame },
+          { id: 'sound', label: muted ? 'SOUND: OFF' : 'SOUND: ON', onClick: () => setMuted((v) => !v), shortcut: 'M' },
+        ]}
+      />
 
       <div className={styles.stage} ref={wrapRef}>
         <canvas

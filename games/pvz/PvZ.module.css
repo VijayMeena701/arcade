@@ -1,6 +1,6 @@
 .game {
   width: 100%;
-  max-width: 1080px;
+  max-width: 1400px;
   flex: 1;
   min-height: 0;
   display: flex;
@@ -224,37 +224,6 @@
   transition: width 0.2s ease-out;
 }
 
-.hudBtn {
-  min-height: 28px;
-  padding: 4px 7px;
-  font-family: var(--mono);
-  font-size: 0.56rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  color: var(--muted);
-  background: rgba(6, 16, 27, 0.55);
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  cursor: pointer;
-  transition: color 0.12s, border-color 0.12s, background 0.12s;
-}
-
-.hudBtn:hover:not(:disabled) {
-  color: var(--text);
-  border-color: var(--accent);
-}
-
-.hudBtn:disabled {
-  opacity: 0.38;
-  cursor: default;
-}
-
-.hudBtnFast {
-  color: #07191b;
-  background: var(--accent);
-  border-color: var(--accent);
-}
-
 /* ===== Lawn Canvas ===== */
 .wrap {
   position: relative;
@@ -438,12 +407,6 @@
 
   .waveTop {
     font-size: 0.46rem;
-  }
-
-  .hudBtn {
-    min-height: 24px;
-    padding: 3px 5px;
-    font-size: 0.5rem;
   }
 
   .overlay {

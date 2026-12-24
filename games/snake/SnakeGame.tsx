@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ARCADE_PAUSE_EVENT } from '@/components/arcade/mobile';
+import { GameHud } from '@/components/arcade/hud';
 import styles from './SnakeGame.module.css';
 
 type Position = [number, number];
@@ -427,32 +428,20 @@ const SnakeGame = () => {
     // ---------- render ----------
     return (
         <>
-            <div className={styles.hud}>
-                <div className={styles.stat}>
-                    <span>Score</span>
-                    <strong key={score} className={styles.pop}>{String(score).padStart(4, '0')}</strong>
-                </div>
-                <div className={styles.stat}>
-                    <span>Best</span>
-                    <strong>{String(best).padStart(4, '0')}</strong>
-                </div>
-                <div className={styles.stat}>
-                    <span>Len</span>
-                    <strong>{String(snake.length).padStart(2, '0')}</strong>
-                </div>
-                <div className={styles.stat}>
-                    <span>Tick</span>
-                    <strong>{speed}ms</strong>
-                </div>
-                <div className={styles.hudButtons}>
-                    <button className={styles.soundBtn} onClick={togglePause} disabled={status === 'ready' || status === 'gameover'}>
-                        {status === 'paused' ? '[RESUME]' : '[PAUSE]'}
-                    </button>
-                    <button className={styles.soundBtn} onClick={toggleMute}>
-                        {muted ? '[SND:OFF]' : '[SND:ON]'}
-                    </button>
-                </div>
-            </div>
+            <GameHud
+                stats={[
+                    { id: 'score', label: 'SCORE', value: <strong key={score} className={styles.pop}>{String(score).padStart(4, '0')}</strong>, priority: 1 },
+                    { id: 'best', label: 'BEST', value: String(best).padStart(4, '0'), priority: 1 },
+                    { id: 'len', label: 'LEN', value: String(snake.length).padStart(2, '0'), priority: 2 },
+                    { id: 'tick', label: 'TICK', value: `${speed}ms`, priority: 3 },
+                ]}
+                primary={[
+                    { id: 'pause', label: status === 'paused' ? 'RESUME' : 'PAUSE', onClick: togglePause, disabled: status === 'ready' || status === 'gameover', shortcut: 'P' },
+                ]}
+                secondary={[
+                    { id: 'sound', label: muted ? 'SOUND: OFF' : 'SOUND: ON', onClick: toggleMute, shortcut: 'M' },
+                ]}
+            />
 
             <div
                 className={styles.stage}

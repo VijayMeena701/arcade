@@ -16,6 +16,7 @@ import {
 } from './logic';
 import { RUSH_HOUR_LEVELS } from './levels';
 import styles from './RushHour.module.css';
+import { GameHud } from '@/components/arcade/hud';
 
 interface LevelProgress {
   bestMoves: number;
@@ -318,7 +319,7 @@ const RushHour = () => {
     const measure = () => {
       const gapPx = 6;
       const padPx = 10;
-      const avail = Math.max(220, Math.min(stage.clientWidth - 18, stage.clientHeight - 4, 480));
+      const avail = Math.max(220, Math.min(stage.clientWidth - 18, stage.clientHeight - 4, 760));
       const cellPx = Math.max(32, Math.floor((avail - padPx * 2 - gapPx * (GRID_SIZE - 1)) / GRID_SIZE));
       const boardPx = cellPx * GRID_SIZE + gapPx * (GRID_SIZE - 1) + padPx * 2;
       setMetrics((prev) =>
@@ -660,29 +661,26 @@ const RushHour = () => {
 
   return (
     <div className={styles.game}>
-      <header className={styles.hud}>
-        <div className={styles.stats}>
-          <div>
-            <span>PUZZLE</span>
-            <strong>
-              {levelIndex >= 0 ? `${currentPuzzle.id}/${RUSH_HOUR_LEVELS.length}` : 'RANDOM'}
-            </strong>
-          </div>
-          <div><span>TIER</span><strong>{currentPuzzle.tier}</strong></div>
-          <div><span>MOVES</span><strong>{moves} / {currentPuzzle.optimalMoves}</strong></div>
-          <div><span>STARS</span><strong>{totalStars}/72</strong></div>
-          <div><span>BEST</span><strong>{best}</strong></div>
-        </div>
-
-        <div className={styles.actions}>
-          <button disabled={solved} onClick={showHint} title="Optimal shortest-path move (H)" type="button">HINT</button>
-          <button disabled={history.length === 0 || solved} onClick={undo} title="Undo last move (Z)" type="button">UNDO</button>
-          <button disabled={moves === 0} onClick={resetLevel} title="Restart puzzle (R)" type="button">RESET</button>
-          <button onClick={() => setLevelsOpen(true)} title="Select puzzle (L)" type="button">LEVELS</button>
-          <button onClick={loadRandomLevel} title="Generate fresh random puzzle" type="button">RANDOM</button>
-          <button onClick={() => setMuted((v) => !v)} type="button">{muted ? 'SND:OFF' : 'SND:ON'}</button>
-        </div>
-      </header>
+      <GameHud
+        stats={[
+          { id: 'moves', label: 'MOVES', value: `${moves}/${currentPuzzle.optimalMoves}`, priority: 1 },
+          { id: 'puzzle', label: 'PUZZLE', value: levelIndex >= 0 ? `${currentPuzzle.id}/${RUSH_HOUR_LEVELS.length}` : 'RANDOM', priority: 1 },
+          { id: 'stars', label: 'STARS', value: `${totalStars}/72`, priority: 2 },
+          { id: 'best', label: 'BEST', value: best, priority: 3 },
+          { id: 'tier', label: 'TIER', value: currentPuzzle.tier, priority: 3 },
+        ]}
+        primary={[
+          { id: 'hint', label: 'HINT', onClick: showHint, disabled: solved, shortcut: 'H' },
+          { id: 'undo', label: 'UNDO', onClick: undo, disabled: history.length === 0 || solved, shortcut: 'Z' },
+        ]}
+        secondary={[
+          { id: 'reset', label: 'RESET', onClick: resetLevel, disabled: moves === 0, shortcut: 'R' },
+          { id: 'levels', label: 'LEVELS', onClick: () => setLevelsOpen(true), shortcut: 'L' },
+          { id: 'random', label: 'RANDOM', onClick: loadRandomLevel },
+          { id: 'sound', label: muted ? 'SOUND: OFF' : 'SOUND: ON', onClick: () => setMuted((v) => !v), shortcut: 'M' },
+        ]}
+        status={hint ? { message: hint.reason, tone: 'hint' } : null}
+      />
 
       <div className={styles.stage} ref={stageRef}>
         <div className={styles.boardWrap}>
@@ -813,11 +811,6 @@ const RushHour = () => {
         </div>
       </div>
 
-      <div className={`${styles.notice} ${hint ? styles.noticeHint : ''}`} role="status" aria-live="polite">
-        {hint
-          ? hint.reason
-          : `${currentPuzzle.name} — Drag vehicles along their lanes to guide the Red Car to EXIT.`}
-      </div>
 
       {levelsOpen && (
         <div className={styles.modalOverlay} onClick={() => setLevelsOpen(false)}>

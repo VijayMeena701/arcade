@@ -27,6 +27,7 @@ import {
   type PromotionType,
 } from './logic';
 import styles from './Chess.module.css';
+import { GameHud } from '@/components/arcade/hud';
 
 type PlayMode = 'cpu' | 'local';
 type TimeControl = 'untimed' | 'blitz5' | 'rapid10';
@@ -792,23 +793,24 @@ const Chess = () => {
 
   return (
     <div className={styles.game} style={{ '--board-size': `${boardSize}px` } as React.CSSProperties}>
-      <header className={styles.hud}>
-        <div className={styles.stats}>
-          <div><span>MODE</span><strong>{settings.mode === 'cpu' ? `CPU · ${settings.difficulty.toUpperCase()}` : '2P LOCAL'}</strong></div>
-          <div><span>RATING</span><strong>{stats.rating}</strong></div>
-          <div><span>BEST</span><strong>{best || stats.rating}</strong></div>
-          <div><span>W/D/L</span><strong>{stats.wins}/{stats.draws}/{stats.losses}</strong></div>
-        </div>
-
-        <div className={styles.actions}>
-          <button disabled={game.status !== 'playing' || !isHumanTurn || paused} onClick={showHint} title="Suggest best move (H)" type="button">HINT</button>
-          <button disabled={game.history.length === 0 || thinking} onClick={undoMove} title="Undo move (Z)" type="button">UNDO</button>
-          <button onClick={() => setFlipped((v) => !v)} title="Flip board (F)" type="button">FLIP</button>
-          <button onClick={() => setSetupOpen(true)} type="button">SETUP</button>
-          <button onClick={() => startNewGame()} type="button">NEW</button>
-          <button onClick={() => setMuted((m) => !m)} type="button">{muted ? 'SND:OFF' : 'SND:ON'}</button>
-        </div>
-      </header>
+      <GameHud
+        stats={[
+          { id: 'rating', label: 'RATING', value: stats.rating, priority: 1 },
+          { id: 'mode', label: 'MODE', value: settings.mode === 'cpu' ? `CPU · ${settings.difficulty.toUpperCase()}` : '2P LOCAL', priority: 2 },
+          { id: 'best', label: 'BEST', value: best || stats.rating, priority: 3 },
+          { id: 'wdl', label: 'W/D/L', value: `${stats.wins}/${stats.draws}/${stats.losses}`, priority: 3 },
+        ]}
+        primary={[
+          { id: 'hint', label: 'HINT', onClick: showHint, disabled: game.status !== 'playing' || !isHumanTurn || paused, shortcut: 'H' },
+          { id: 'undo', label: 'UNDO', onClick: undoMove, disabled: game.history.length === 0 || thinking, shortcut: 'Z' },
+        ]}
+        secondary={[
+          { id: 'flip', label: 'FLIP', onClick: () => setFlipped((v) => !v), shortcut: 'F' },
+          { id: 'setup', label: 'SETUP', onClick: () => setSetupOpen(true) },
+          { id: 'new', label: 'NEW', onClick: () => startNewGame(), shortcut: 'N' },
+          { id: 'sound', label: muted ? 'SOUND: OFF' : 'SOUND: ON', onClick: () => setMuted((m) => !m) },
+        ]}
+      />
 
       <div className={styles.workspace}>
         <div className={styles.boardColumn}>

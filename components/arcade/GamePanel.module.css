@@ -1,0 +1,260 @@
+/* ===== Game panel: one place for everything about the current game =====
+   Placed by the shell as a left rail (landscape) or slide-in drawer (bar mode). */
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 14px 16px;
+  background: rgba(10, 20, 32, 0.92);
+  border-right: 1px solid var(--line);
+  font-family: var(--mono);
+  gap: 0;
+}
+
+/* In rail/drawer the info wrapper dissolves so children can interleave
+   with the live slot: head, title, tagline, LIVE, how-to, credit. */
+.panelInfo {
+  display: contents;
+}
+
+.head {
+  order: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.headBtns {
+  display: flex;
+  gap: 6px;
+}
+
+.back {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--ink-bright);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.back:hover {
+  color: var(--accent);
+}
+
+.hideBtn,
+.closeBtn {
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.hideBtn:hover,
+.closeBtn:hover {
+  color: var(--ink);
+  border-color: var(--accent);
+}
+
+/* Bar/drawer mode: close visible, hide hidden. Rail mode flips them. */
+.hideBtn {
+  display: none;
+}
+
+@media (orientation: landscape) and (min-height: 560px) and (min-width: 900px) {
+  :global(html:not([data-arcade-layout='bar']) [data-shape='tall']) .closeBtn,
+  :global(html:not([data-arcade-layout='bar']) [data-shape='square']) .closeBtn {
+    display: none;
+  }
+
+  :global(html:not([data-arcade-layout='bar']) [data-shape='tall']) .hideBtn,
+  :global(html:not([data-arcade-layout='bar']) [data-shape='square']) .hideBtn {
+    display: inline-flex;
+  }
+}
+
+@media (orientation: landscape) and (min-height: 560px) and (min-width: 1200px) {
+  :global(html:not([data-arcade-layout='bar']) [data-shape='wide']) .closeBtn {
+    display: none;
+  }
+
+  :global(html:not([data-arcade-layout='bar']) [data-shape='wide']) .hideBtn {
+    display: inline-flex;
+  }
+}
+
+.title {
+  order: 2;
+  font-size: 0.92rem;
+  font-weight: 800;
+  letter-spacing: 2px;
+  color: var(--ink-bright);
+  text-transform: uppercase;
+}
+
+.tagline {
+  order: 3;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  text-transform: uppercase;
+  margin: 4px 0 14px;
+}
+
+.genre {
+  font-size: 0.56rem;
+  letter-spacing: 0.14em;
+  color: var(--accent);
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  border-radius: 2px;
+  padding: 1px 6px;
+}
+
+/* Live slot renders between tagline and how-to. It is a flex-fill region with
+   its own scroll: its outer height never depends on the (async) game HUD
+   content, so late-mounting stats never push how-to/credit down = zero CLS. */
+.panelLive {
+  order: 4;
+  margin-bottom: 14px;
+  flex: 1 1 0;
+  min-height: 120px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.howTo {
+  order: 5;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+
+.howTo summary {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--muted);
+  cursor: pointer;
+  user-select: none;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.howTo summary::after {
+  content: '▾';
+  font-size: 0.7rem;
+  transition: transform 0.15s;
+}
+
+.howTo:not([open]) summary::after {
+  transform: rotate(-90deg);
+}
+
+.howTo summary:hover {
+  color: var(--ink);
+}
+
+.desc {
+  margin: 8px 0 10px;
+  font-size: 0.68rem;
+  line-height: 1.65;
+  color: var(--ink);
+}
+
+.keys {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.keys li {
+  font-size: 0.6rem;
+  letter-spacing: 0.06em;
+  color: var(--ink-bright);
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  padding: 2px 6px;
+  background: rgba(0, 0, 0, 0.2);
+  white-space: nowrap;
+}
+
+.touch {
+  display: none;
+  margin: 8px 0 0;
+  font-size: 0.62rem;
+  color: var(--muted);
+}
+
+@media (pointer: coarse) {
+  .touch {
+    display: block;
+  }
+}
+
+.credit {
+  order: 6;
+  margin-top: auto;
+  padding-top: 14px;
+  font-size: 0.6rem;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.credit a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+/* ----- Split cabinet (tall/square, large landscape): the panel wrapper dissolves
+   and the two halves become grid items of the shell: info left, live right ----- */
+@media (orientation: landscape) and (min-height: 560px) and (min-width: 1280px) {
+  :global(html:not([data-arcade-layout='bar']) [data-shape='tall']) .panel,
+  :global(html:not([data-arcade-layout='bar']) [data-shape='square']) .panel {
+    display: contents;
+  }
+
+  :global(html:not([data-arcade-layout='bar']) [data-shape='tall']) .panelInfo,
+  :global(html:not([data-arcade-layout='bar']) [data-shape='square']) .panelInfo {
+    grid-area: info;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 14px 16px;
+    background: rgba(10, 20, 32, 0.92);
+    border-right: 1px solid var(--line);
+  }
+
+  :global(html:not([data-arcade-layout='bar']) [data-shape='tall']) .panelLive,
+  :global(html:not([data-arcade-layout='bar']) [data-shape='square']) .panelLive {
+    grid-area: live;
+    flex: none;
+    min-height: 0;
+    overflow-y: auto;
+    margin-bottom: 0;
+    padding: 14px 16px;
+    background: rgba(10, 20, 32, 0.92);
+    border-left: 1px solid var(--line);
+  }
+}

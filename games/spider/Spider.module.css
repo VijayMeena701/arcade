@@ -2,7 +2,6 @@
   --card-w: 72px;
   --card-h: 101px;
   width: 100%;
-  max-width: 1120px;
   min-height: 0;
   flex: 1;
   display: flex;
@@ -13,111 +12,11 @@
   -webkit-user-select: none;
 }
 
-.hud {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 14px;
-  flex-wrap: wrap;
-  flex: 0 0 auto;
-  width: 100%;
-  padding: 2px 1px;
-}
-
-.stats {
-  display: flex;
-  align-items: center;
-  gap: clamp(10px, 2vw, 20px);
-  flex-wrap: wrap;
-}
-
-.stats > div {
-  display: flex;
-  align-items: baseline;
-  gap: 5px;
-  font-family: var(--mono);
-  font-variant-numeric: tabular-nums;
-}
-
-.stats span,
 .completedLabel,
 .stockLabel {
   color: var(--muted);
   font-size: 0.58rem;
   letter-spacing: 0.14em;
-}
-
-.stats strong {
-  display: inline-block;
-  color: var(--accent);
-  font-size: 0.9rem;
-  font-weight: 700;
-  transform-origin: center;
-}
-
-.actions {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 5px;
-  flex-wrap: wrap;
-}
-
-.actions > button,
-.modePicker button {
-  min-height: 27px;
-  padding: 5px 8px;
-  color: var(--muted);
-  background: rgba(6, 16, 27, 0.48);
-  border: 1px solid var(--line);
-  border-radius: 3px;
-  cursor: pointer;
-  font-family: var(--mono);
-  font-size: 0.57rem;
-  letter-spacing: 0.08em;
-  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease, opacity 0.15s ease, transform 0.12s ease;
-}
-
-.actions > button:hover:not(:disabled),
-.modePicker button:hover:not(:disabled) {
-  color: var(--text);
-  border-color: var(--accent);
-}
-
-.actions > button:active:not(:disabled),
-.modePicker button:active:not(:disabled) {
-  transform: scale(0.96);
-}
-
-.actions > button:disabled,
-.modePicker button:disabled {
-  opacity: 0.38;
-  cursor: default;
-}
-
-.modePicker {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  padding: 2px;
-  border: 1px solid rgba(123, 165, 184, 0.2);
-  border-radius: 4px;
-  background: rgba(3, 12, 20, 0.38);
-}
-
-.modePicker button {
-  min-height: 23px;
-  padding: 4px 6px;
-  border-color: transparent;
-  background: transparent;
-  font-size: 0.52rem;
-}
-
-.modePicker button.modeActive {
-  color: #07191b;
-  border-color: var(--accent);
-  background: var(--accent);
-  font-weight: 800;
 }
 
 .supplyRow {
@@ -597,40 +496,6 @@
   pointer-events: none;
 }
 
-.notice {
-  height: 18px;
-  min-height: 18px;
-  flex: 0 0 auto;
-  overflow: hidden;
-  color: var(--muted);
-  font-family: var(--mono);
-  font-size: 0.56rem;
-  letter-spacing: 0.08em;
-  line-height: 18px;
-  text-align: center;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.floatingNotice {
-  position: absolute;
-  left: 50%;
-  bottom: 8px;
-  z-index: 15;
-  transform: translateX(-50%);
-  padding: 5px 10px;
-  border: 1px solid rgba(104, 207, 183, 0.45);
-  border-radius: 4px;
-  background: rgba(6, 20, 24, 0.92);
-  color: #e4f7ef;
-  font-family: var(--mono);
-  font-size: 0.54rem;
-  letter-spacing: 0.08em;
-  white-space: nowrap;
-  pointer-events: none;
-  animation: slideFadeIn 0.2s ease-out both;
-}
-
 .overlay {
   position: absolute;
   z-index: 20;
@@ -727,24 +592,6 @@
     gap: 5px;
   }
 
-  .hud {
-    align-items: flex-start;
-  }
-
-  .stats {
-    gap: 8px 12px;
-  }
-
-  .actions {
-    justify-content: flex-start;
-    gap: 4px;
-  }
-
-  .actions > button {
-    padding: 4px 6px;
-    font-size: 0.52rem;
-  }
-
   .supplyRow {
     gap: 6px;
     min-height: 45px;
@@ -801,30 +648,9 @@
     padding: 2px;
   }
 
-  .notice {
-    min-height: 13px;
-    font-size: 0.49rem;
-  }
 }
 
 @media (max-width: 390px) {
-  .stats span {
-    font-size: 0.49rem;
-  }
-
-  .stats strong {
-    font-size: 0.79rem;
-  }
-
-  .modePicker button {
-    padding: 3px 4px;
-    font-size: 0.46rem;
-  }
-
-  .actions > button {
-    padding: 3px 5px;
-    font-size: 0.48rem;
-  }
 
   .board {
     gap: 3px;
@@ -835,40 +661,6 @@
 @media (max-height: 520px) and (orientation: landscape) {
   .game {
     gap: 4px;
-  }
-
-  .hud {
-    flex-wrap: nowrap;
-    gap: 8px;
-    padding: 0;
-  }
-
-  .stats {
-    gap: 8px 12px;
-  }
-
-  .stats span {
-    font-size: 0.5rem;
-  }
-
-  .stats strong {
-    font-size: 0.8rem;
-  }
-
-  .actions {
-    gap: 4px;
-  }
-
-  .actions > button {
-    min-height: 22px;
-    padding: 3px 6px;
-    font-size: 0.5rem;
-  }
-
-  .modePicker button {
-    min-height: 19px;
-    padding: 2px 5px;
-    font-size: 0.47rem;
   }
 
   .supplyRow {
@@ -930,4 +722,16 @@
   .overlay button {
     padding: 8px 14px;
   }
+}
+
+/* Score value flash (key-remount in GameHud stat) */
+.scorePop {
+  display: inline-block;
+  animation: spiderScorePop 0.3s ease-out;
+}
+
+@keyframes spiderScorePop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.22); filter: brightness(1.35); }
+  100% { transform: scale(1); }
 }

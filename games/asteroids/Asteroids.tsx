@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ARCADE_PAUSE_EVENT, bindSplitControls } from '@/components/arcade/mobile';
+import { GameHud } from '@/components/arcade/hud';
 import pad from '@/components/arcade/TouchPad.module.css';
 import styles from './Asteroids.module.css';
 
@@ -703,18 +704,20 @@ const Asteroids = () => {
 
   return (
     <>
-      <div className={styles.hud}>
-        <div className={styles.stat}><span>Score</span><strong>{score}</strong></div>
-        <div className={styles.stat}><span>Hi-Score</span><strong>{Math.max(best, score)}</strong></div>
-        <div className={styles.stat}><span>Lives</span><strong>{lives}</strong></div>
-        <div className={styles.stat}><span>Wave</span><strong>{stage}</strong></div>
-        <div className={styles.hudButtons}>
-          <button className={styles.soundBtn} onClick={() => apiRef.current.pause?.()} disabled={status !== 'playing' && status !== 'paused'}>
-            {status === 'paused' ? '[RESUME]' : '[PAUSE]'}
-          </button>
-          <button className={styles.soundBtn} onClick={() => apiRef.current.mute?.()}>[SND:{muted ? 'OFF' : 'ON'}]</button>
-        </div>
-      </div>
+      <GameHud
+        stats={[
+          { id: 'score', label: 'SCORE', value: score, priority: 1 },
+          { id: 'lives', label: 'LIVES', value: lives, priority: 1 },
+          { id: 'hiscore', label: 'HI-SCORE', value: Math.max(best, score), priority: 2 },
+          { id: 'wave', label: 'WAVE', value: stage, priority: 2 },
+        ]}
+        primary={[
+          { id: 'pause', label: status === 'paused' ? 'RESUME' : 'PAUSE', onClick: () => apiRef.current.pause?.(), disabled: status !== 'playing' && status !== 'paused', shortcut: 'P' },
+        ]}
+        secondary={[
+          { id: 'sound', label: muted ? 'SOUND: OFF' : 'SOUND: ON', onClick: () => apiRef.current.mute?.(), shortcut: 'M' },
+        ]}
+      />
 
       <div className={styles.wrap} ref={wrapRef}>
         <canvas ref={canvasRef} className={styles.canvas} />

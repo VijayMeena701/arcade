@@ -25,6 +25,12 @@ try {
     resolve(root, 'games/rushhour/logic.test.ts'),
     resolve(root, 'games/pipemania/logic.ts'),
     resolve(root, 'games/pipemania/logic.test.ts'),
+    resolve(root, 'games/tetris/logic.ts'),
+    resolve(root, 'games/tetris/logic.test.ts'),
+    resolve(root, 'games/drmario/logic.ts'),
+    resolve(root, 'games/drmario/logic.test.ts'),
+    resolve(root, 'games/wordle/logic.ts'),
+    resolve(root, 'games/wordle/logic.test.ts'),
   ];
   const program = ts.createProgram(entries, {
     target: ts.ScriptTarget.ES2022,
@@ -60,6 +66,9 @@ try {
       join(outDir, 'pinball/logic.test.js'),
       join(outDir, 'rushhour/logic.test.js'),
       join(outDir, 'pipemania/logic.test.js'),
+      join(outDir, 'tetris/logic.test.js'),
+      join(outDir, 'drmario/logic.test.js'),
+      join(outDir, 'wordle/logic.test.js'),
       join(outDir, 'games/freecell/logic.test.js'),
       join(outDir, 'games/blackjack/logic.test.js'),
       join(outDir, 'games/chess/logic.test.js'),
@@ -67,9 +76,12 @@ try {
       join(outDir, 'games/pinball/logic.test.js'),
       join(outDir, 'games/rushhour/logic.test.js'),
       join(outDir, 'games/pipemania/logic.test.js'),
+      join(outDir, 'games/tetris/logic.test.js'),
+      join(outDir, 'games/drmario/logic.test.js'),
+      join(outDir, 'games/wordle/logic.test.js'),
     ].filter((candidate) => existsSync(candidate));
 
-    if (testFiles.length !== 7) {
+    if (testFiles.length !== 10) {
       console.error('Could not find all compiled test outputs:', testFiles);
       process.exitCode = 1;
     } else {

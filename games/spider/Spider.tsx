@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ARCADE_PAUSE_EVENT } from '@/components/arcade/mobile';
+import { GameHud } from '@/components/arcade/hud';
 import styles from './Spider.module.css';
 
 type Suit = 'spades' | 'hearts' | 'clubs' | 'diamonds';
@@ -423,7 +424,6 @@ const Spider = () => {
   const flyLayerRef = useRef<HTMLDivElement>(null);
   const stockStackRef = useRef<HTMLSpanElement>(null);
   const stockButtonRef = useRef<HTMLButtonElement>(null);
-  const scoreValueRef = useRef<HTMLElement>(null);
   const completedSlotRefs = useRef<(HTMLDivElement | null)[]>([]);
   const pendingAnimRef = useRef<PendingAnim | null>(null);
   const activeAnimsRef = useRef<Animation[]>([]);
@@ -686,17 +686,6 @@ const Spider = () => {
       anim.addEventListener('cancel', finish, { once: true });
     };
 
-    if (pending.scoreChanged && scoreValueRef.current) {
-      const anim = scoreValueRef.current.animate(
-        [
-          { transform: 'scale(1)' },
-          { transform: 'scale(1.22)', filter: 'brightness(1.35)' },
-          { transform: 'scale(1)' },
-        ],
-        { duration: 300, easing: 'ease-out' },
-      );
-      registerAnim(anim, 450);
-    }
 
     for (const cloneInfo of pending.completedClones) {
       const slotEl = completedSlotRefs.current[cloneInfo.slotIndex];
@@ -1171,34 +1160,35 @@ const Spider = () => {
         '--card-h': `${layout.cardH}px`,
       } as React.CSSProperties}
     >
-      <header className={styles.hud}>
-        <div className={styles.stats}>
-          <div><span>SCORE</span><strong ref={scoreValueRef}>{game.score}</strong></div>
-          <div><span>MOVES</span><strong>{game.moves}</strong></div>
-          <div><span>TIME</span><strong>{formatTime(elapsed)}</strong></div>
-          <div><span>BEST</span><strong>{best}</strong></div>
-        </div>
-        <div className={styles.actions}>
-          <div className={styles.modePicker} aria-label="Spider difficulty">
-            {([1, 2, 4] as SuitCount[]).map((count) => (
-              <button
-                className={suitCount === count ? styles.modeActive : ''}
-                disabled={status === 'playing' || status === 'paused'}
-                key={count}
-                onClick={() => chooseSuitCount(count)}
-                type="button"
-              >
-                {count} SUIT{count === 1 ? '' : 'S'}
-              </button>
-            ))}
-          </div>
-          <button disabled={history.length === 0 || status !== 'playing'} onClick={undo} type="button">UNDO</button>
-          <button onClick={startNewGame} type="button">NEW</button>
-          <button disabled={status === 'ready' || status === 'won'} onClick={togglePause} type="button">
-            {status === 'paused' ? 'RESUME' : 'PAUSE'}
-          </button>
-        </div>
-      </header>
+      <GameHud
+        stats={[
+          { id: 'score', label: 'SCORE', value: <strong key={game.score} className={styles.scorePop}>{game.score}</strong>, priority: 1 },
+          { id: 'time', label: 'TIME', value: formatTime(elapsed), priority: 1 },
+          { id: 'moves', label: 'MOVES', value: game.moves, priority: 2 },
+          { id: 'best', label: 'BEST', value: best, priority: 3 },
+        ]}
+        primary={[
+          { id: 'undo', label: 'UNDO', onClick: undo, disabled: history.length === 0 || status !== 'playing', shortcut: 'Z' },
+          { id: 'deal', label: 'DEAL', onClick: dealStock, disabled: status !== 'playing' || game.stock.length < COLUMN_COUNT, shortcut: 'SPACE' },
+        ]}
+        secondary={[
+          ...([1, 2, 4] as SuitCount[]).map((count) => ({
+            id: `suits${count}`,
+            label: `${count} SUIT${count === 1 ? '' : 'S'}`,
+            // eslint-disable-next-line react-hooks/refs -- GameHud only invokes onClick from button clicks, never during render
+            onClick: () => chooseSuitCount(count),
+            disabled: status === 'playing' || status === 'paused',
+            active: suitCount === count,
+          })),
+          { id: 'new', label: 'NEW', onClick: startNewGame, shortcut: 'N' },
+          { id: 'pause', label: status === 'paused' ? 'RESUME' : 'PAUSE', onClick: togglePause, disabled: status === 'ready' || status === 'won', shortcut: 'P' },
+        ]}
+        status={notice
+          ? { message: notice, tone: 'info' }
+          : selection
+            ? { message: 'Tap a highlighted column or drag the selected run.', tone: 'info' }
+            : null}
+      />
 
       <div className={styles.supplyRow}>
         <button
@@ -1337,10 +1327,6 @@ const Spider = () => {
           </div>
         )}
 
-        {layout.isShortLandscape && notice && (
-          <div className={styles.floatingNotice} role="status" aria-live="polite">{notice}</div>
-        )}
-
         {status !== 'playing' && (
           <div className={styles.overlay}>
             {status === 'ready' && (
@@ -1371,12 +1357,6 @@ const Spider = () => {
           </div>
         )}
       </div>
-
-      {!layout.isShortLandscape && (
-        <div className={styles.notice} role="status" aria-live="polite">
-          {notice || (selection ? 'Tap a highlighted column or drag the selected run.' : `${suitCount}-suit Spider · Move any descending same-suit run.`)}
-        </div>
-      )}
 
       <div aria-hidden="true" className={styles.flyLayer} ref={flyLayerRef} />
     </div>
